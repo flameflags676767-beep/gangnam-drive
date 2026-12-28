@@ -123,9 +123,25 @@ body.menu #miniMapWrap,body.menu #speedWrap,body.menu #wideCue{display:none}
 </style></head><body>
 <div id="bootScreen"><div class="boot-logo">SD<span>·</span></div><div class="boot-title">SEOUL NIGHT DRIVE</div><div class="boot-copy">도심 레이싱 환경을 준비하고 있습니다</div><div class="boot-track"><i></i></div></div>
 <script>
-window.addEventListener('error',function(e){const b=document.getElementById('bootScreen');if(b&&!window.__firstFrameRendered){b.classList.add('boot-error');b.innerHTML='<div class="boot-logo">SD<span>·</span></div><strong>3D 화면을 불러오지 못했어요</strong><p>인터넷 연결과 WebGL 지원을 확인한 뒤 새로고침해 주세요.</p><small>오류: '+String(e.message||'렌더러 초기화 실패').slice(0,120)+'</small>'}});
-window.addEventListener('unhandledrejection',function(e){const b=document.getElementById('bootScreen');if(b&&!window.__firstFrameRendered){b.classList.add('boot-error');b.innerHTML='<div class="boot-logo">SD<span>·</span></div><strong>화면 초기화 중 문제가 발생했어요</strong><p>페이지를 새로고침해 주세요.</p>'}});
-setTimeout(function(){const b=document.getElementById('bootScreen');if(b&&!window.__firstFrameRendered&&!b.classList.contains('boot-error')){b.classList.add('boot-error');b.innerHTML='<div class="boot-logo">SD<span>·</span></div><strong>3D 로딩이 지연되고 있어요</strong><p>브라우저 하드웨어 가속(WebGL)을 켜고 페이지를 새로고침해 주세요.</p>'}},16000);
+function showBootError(title,detail){
+ const b=document.getElementById('bootScreen');
+ if(!b||window.__firstFrameRendered)return;
+ b.classList.add('boot-error');
+ b.innerHTML='<div class="boot-logo">SD<span>·</span></div><strong>'+title+'</strong><p>Chrome에서 하드웨어 가속을 켠 뒤 새로고침해 주세요. 주소창에 chrome://settings/system 을 입력해 확인할 수 있어요.</p><small>'+String(detail||'원인을 확인할 수 없습니다.').slice(0,220)+'</small>';
+}
+window.addEventListener('error',function(e){
+ if(window.__firstFrameRendered)return;
+ // A failed PeerJS download should disable online play, not the 3D renderer.
+ if(e.target&&e.target.tagName==='SCRIPT'&&String(e.target.src||'').includes('peerjs')){console.warn('PeerJS is unavailable; single-player remains available.');return;}
+ const msg=e.message||((e.target&&e.target.src)?'리소스 로드 실패: '+e.target.src:'초기화 중 알 수 없는 오류');
+ showBootError('게임 화면을 시작하지 못했어요',msg);
+});
+window.addEventListener('unhandledrejection',function(e){
+ if(window.__firstFrameRendered)return;
+ const reason=e.reason&& (e.reason.stack||e.reason.message) || e.reason || '초기화 중 Promise 오류';
+ showBootError('게임 초기화 중 문제가 발생했어요',reason);
+});
+setTimeout(function(){const b=document.getElementById('bootScreen');if(b&&!window.__firstFrameRendered&&!b.classList.contains('boot-error')){showBootError('3D 로딩이 지연되고 있어요','16초 안에 첫 화면을 그리지 못했습니다. WebGL 또는 그래픽 메모리 문제일 수 있어요.')}} ,25000);
 </script>
 <div id="qualityTag">WET ASPHALT · NEON CITY · NIGHT SPRINT</div><div id="netBadge">1 VS 1 CONNECTING</div><div id="hud"><div id="routeHeader"><div id="gameBrand">/// SHUTO <span>EDENFALL</span></div><div id="eventLine">🏁 NEON SPRINT <small>1.09 KM　 ▣ RACE　 ▢ NEXT</small></div></div><div id="weatherHUD">☁ FREE DRIVE <small>HEAVY RAIN · NIGHT</small><small id="lap">RACE POSITION 01 / 07</small><b id="won" hidden></b></div><div id="wideCue">WIDE</div></div>
 <div id="miniMapWrap"><canvas id="miniMap" width="296" height="296"></canvas></div><div id="speedWrap"><canvas id="speedCanvas" width="408" height="408"></canvas><div id="speedReadout"><b id="spd">0</b><small>KM/H</small><i id="gear">3</i></div></div>
@@ -181,6 +197,7 @@ setTimeout(function(){const b=document.getElementById('bootScreen');if(b&&!windo
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
 <script>
+if(!window.THREE){throw new Error('Three.js 라이브러리를 불러오지 못했습니다. CDN 연결을 확인해 주세요.');}
 const T=THREE,$=id=>document.getElementById(id),V=(x,y,z)=>new T.Vector3(x,y,z),rnd=Math.random,TAU=Math.PI*2;
 // REALISM EDITION v2.0 · PBR / planar reflections / animated caustics / ACES
 // 강남 실제 교차로 좌표(근사): 강남대로 → 테헤란로 → 영동대로 → 도산대로
@@ -191,8 +208,16 @@ for(let i=0;i<9;i++){const n=(i+1)%9;path.add(new T.QuadraticBezierCurve3(cutc(i
 const at=a=>((a/TAU)%1+1)%1,P=(a,o,y=0)=>{const u=at(a),p=path.getPointAt(u),t=path.getTangentAt(u);return V(p.x+t.z*o,y,p.z-t.x*o)};
 const SM=Array.from({length:1500},(_,i)=>path.getPointAt(i/1500));
 function near(p){let k=0,d=1e12;SM.forEach((q,i)=>{const e=(q.x-p.x)**2+(q.z-p.z)**2;if(e<d){d=e;k=i}});return{a:k/1500*TAU,d:Math.sqrt(d),q:SM[k]}}
-const ren=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-ren.setPixelRatio(Math.min(devicePixelRatio,1.5));ren.setSize(innerWidth,innerHeight);
+let ren;
+try{
+ // A conservative context is more reliable on integrated GPUs and older laptops.
+ ren=new T.WebGLRenderer({antialias:false,powerPreference:'default',failIfMajorPerformanceCaveat:false,alpha:false,depth:true,stencil:false});
+}catch(primaryError){
+ try{ren=new T.WebGLRenderer({antialias:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:false,alpha:false,depth:true,stencil:false});}
+ catch(fallbackError){showBootError('이 브라우저에서 3D를 시작할 수 없어요','WebGL 컨텍스트 생성 실패: '+String(fallbackError.message||primaryError.message));throw fallbackError;}
+}
+ren.setPixelRatio(Math.min(devicePixelRatio||1,1.25));ren.setSize(innerWidth,innerHeight);
+ren.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();showBootError('그래픽 장치 연결이 끊어졌어요','WebGL context lost. 다른 탭을 닫거나 브라우저를 다시 시작해 주세요.')});
 ren.outputEncoding=T.sRGBEncoding;ren.physicallyCorrectLights=true;
 ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
 ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=.72;document.body.prepend(ren.domElement);
@@ -330,7 +355,16 @@ const treeTrunk=new T.MeshStandardMaterial({color:0x49382e}),leaf=new T.MeshStan
 for(let i=0;i<150;i++){const a=i/150*TAU,off=i%2?33:-33;add(new T.CylinderGeometry(.12,.2,2.5,7),treeTrunk,P(a,off,1.25));const crown=add(new T.SphereGeometry(1.8,8,7),leaf,P(a,off,3.2));crown.scale.set(1.1,1.5,1.1)}
 // 신호등
 for(let i=1;i<9;i++){const a=i/9*TAU,o=add(box,stone,P(a,0,10));o.scale.set(40,.4,.4);o.rotation.y=-a;for(const p of[-19.8,19.8])add(pole,stone,P(a,p,5));['#ff2030','#ffc020','#20ff80'].forEach((c,j)=>add(new T.SphereGeometry(.45,10,8),glow(c),P(a,j*1.3-1.3,9.3)))}
-S.environment=new T.PMREMGenerator(ren).fromScene(S,0,1,1200).texture;
+try{
+ const pmrem=new T.PMREMGenerator(ren);
+ const envTarget=pmrem.fromScene(S,0,1,1200);
+ S.environment=envTarget.texture;
+ pmrem.dispose();
+}catch(envError){
+ // Environment reflections are optional; preserve the scene if PMREM fails.
+ console.warn('PMREM environment skipped:',envError);
+ S.environment=null;
+}
 
 // 젖은 도로의 평면 반사
 const ring=o=>Array.from({length:700},(_,i)=>{const p=P(i/700*TAU,o);return new T.Vector2(p.x,-p.z)});
