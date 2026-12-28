@@ -1,11 +1,14 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>서울 야경 드리프트</title>
+<title>서울 야경 드리프트 · REALISM EDITION</title>
 <meta name="claude:search" content="서울의 밤을 배경으로 한 3D 드리프트 레이싱 게임. 한강변 순환 코스를 달리며 드리프트로 돈을 벌고 차고에서 새 차를 산다.">
 <style>
 :root{color-scheme:dark;--bg:#070b1c;--panel:#101a38e6;--ink:#eef3ff;--hot:#ff4f8b;--sky:#59d9ff;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;user-select:none}
 canvas{display:block}
+/* REALISM EDITION: cinematic camera + wet asphalt polish */
+#qualityTag{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:2;padding:5px 10px;border:1px solid #7bdcff55;border-radius:20px;background:#071326aa;color:#c9edff;font-size:10px;letter-spacing:1.5px;backdrop-filter:blur(8px);pointer-events:none;text-shadow:0 1px 5px #000}
+@media(max-width:700px){#qualityTag{top:68px;font-size:9px}}
 #hud{position:fixed;top:env(safe-area-inset-top,0);left:0;right:0;display:flex;justify-content:space-between;padding:12px 16px;pointer-events:none;text-shadow:0 0 8px #000}
 #gear{font-size:10px;letter-spacing:2px;color:#b9c8ed}#spd{font-size:42px;font-weight:800;font-style:italic;color:var(--sky)}
 #drift{position:fixed;top:22%;width:100%;text-align:center;font-size:26px;font-weight:800;color:var(--hot);pointer-events:none}
@@ -13,11 +16,21 @@ canvas{display:block}
 #boostTrack{height:8px;margin-top:6px;background:#101a38cc;border:1px solid #59d9ff88;border-radius:20px;overflow:hidden;box-shadow:0 0 12px #59d9ff33}
 #boostFill{height:100%;width:100%;background:linear-gradient(90deg,#59d9ff,#7dffcf,#fff);box-shadow:0 0 14px #59d9ff;transform-origin:left}
 #boostBtn{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 88px);border-color:#ffd24a;color:#ffe39a}
+#raceStats{position:fixed;left:16px;top:112px;display:grid;gap:6px;pointer-events:none;font-size:12px;color:#d8e7ff;text-shadow:0 2px 8px #000}
+.stat{background:#08142dcc;border:1px solid #6bdcff55;border-radius:8px;padding:7px 10px;min-width:116px;backdrop-filter:blur(8px)}
+.stat b{color:#ffd36b;font-size:15px}
+#toast{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%);font-weight:900;font-size:clamp(20px,4vw,34px);color:#ffe27a;text-shadow:0 0 18px #ff8a32,0 3px 5px #000;pointer-events:none;text-align:center;white-space:nowrap}
+.upgrades{margin-top:20px;padding:14px;border:1px solid #59d9ff66;border-radius:12px;background:#0a153dcc}
+.upgrade{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #ffffff1c}
+.upgrade:last-child{border:0}
+.upgrade small{font-size:11px}
+#reset{margin-top:14px;border-color:#ff718b;color:#ffb5c3;font-size:12px}
+@media(max-width:700px){#raceStats{top:104px;left:8px}.stat{min-width:92px;padding:5px 7px;font-size:10px}}
 @media(pointer:fine){#boostBtn{display:none}}
 button{font:700 15px system-ui;color:var(--ink);background:var(--panel);border:1px solid var(--sky);border-radius:8px;padding:10px 14px;touch-action:none}
 #open{position:fixed;top:calc(env(safe-area-inset-top,0px) + 84px);right:16px}
 [hidden]{display:none!important}
-body.menu #hud,body.menu #pad,body.menu #open{display:none}
+body.menu #hud,body.menu #pad,body.menu #open,body.menu #raceStats,body.menu #toast,body.menu #boostUI,body.menu #boostBtn{display:none}
 #shop{position:fixed;inset:0;overflow:auto;background:linear-gradient(90deg,#060a1cf5,#060a1cbb 48%,#060a1c18 100%)}
 #shop>div{max-width:440px;padding:28px 20px}
 h1{font-size:clamp(40px,7vw,68px);line-height:1;margin:0 0 12px;font-style:italic;word-break:keep-all;color:#fff;text-shadow:0 0 6px var(--hot),0 0 28px var(--hot),4px 4px 0 #1b6c99}
@@ -30,11 +43,59 @@ small{display:block;opacity:.75}
 #pad{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);left:8px;right:8px;display:none;justify-content:space-between}
 #pad button{min-width:54px;height:58px}
 @media(pointer:coarse){#pad{display:flex}}
+
+/* START SCREEN / GARAGE REWORK */
+#bootScreen{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 70% 45%,#12264a 0%,#070b1b 60%,#03050d 100%);color:#eaf5ff;transition:opacity .55s ease,visibility .55s ease;pointer-events:none}
+#bootScreen::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 3px,#ffffff04 4px);opacity:.45}
+.boot-logo{font-size:54px;line-height:1;font-weight:1000;letter-spacing:-5px;color:#fff;text-shadow:0 0 24px #5bdcff99}.boot-logo span{color:#ff548b}
+.boot-title{margin-top:14px;font-size:12px;font-weight:800;letter-spacing:5px}.boot-copy{margin-top:10px;font-size:12px;color:#9eb2d2}
+.boot-track{width:190px;height:3px;margin-top:22px;background:#203450;border-radius:10px;overflow:hidden}.boot-track i{display:block;width:45%;height:100%;background:linear-gradient(90deg,#59d9ff,#ff4f8b);animation:bootLoad 1.3s ease-in-out infinite alternate}
+@keyframes bootLoad{from{transform:translateX(-35%)}to{transform:translateX(150%)}}
+#bootScreen.boot-error{pointer-events:auto;text-align:center;padding:24px}.boot-error strong{margin-top:24px;font-size:20px}.boot-error p{max-width:340px;color:#aebbd2;line-height:1.7}.boot-error small{color:#ff9bad;max-width:90vw;overflow-wrap:anywhere}
+body.ready #bootScreen{opacity:0;visibility:hidden}
+#shop{z-index:20;display:flex;align-items:center;justify-content:flex-start;overflow:auto;background:linear-gradient(90deg,rgba(4,8,19,.94) 0%,rgba(4,8,19,.84) 34%,rgba(4,8,19,.38) 62%,rgba(4,8,19,.10) 100%),radial-gradient(ellipse at 75% 50%,transparent 0%,rgba(4,8,19,.2) 75%)}
+#shop[hidden]{display:none!important}
+.start-panel{box-sizing:border-box;width:min(570px,calc(100vw - 40px));margin:28px 0 54px clamp(20px,6vw,104px);padding:clamp(22px,3.3vw,42px);border:1px solid #9adfff30;border-left:3px solid #59d9ff;border-radius:4px 18px 18px 4px;background:linear-gradient(145deg,rgba(7,16,34,.84),rgba(7,13,28,.56));box-shadow:0 24px 80px #0008,inset 0 1px #ffffff10;backdrop-filter:blur(15px)}
+.brand-line{display:flex;align-items:center;gap:11px;margin-bottom:clamp(35px,6vh,62px)}.brand-mark{display:grid;place-items:center;width:42px;height:42px;border:1px solid #6bdcff99;border-radius:10px;color:#a9efff;font-weight:1000;font-style:italic;box-shadow:0 0 22px #42baff30}.brand-line b{display:block;font-size:12px;letter-spacing:2px}.brand-line small{margin-top:3px;font-size:9px;letter-spacing:2px;color:#8da5c8}.live-pill{margin-left:auto;padding:7px 10px;border:1px solid #ff668455;border-radius:20px;color:#ffc4d5;font-size:9px;letter-spacing:1.2px;white-space:nowrap}.live-pill i,.hero-kicker span{display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:#ff548b;box-shadow:0 0 10px #ff548b}
+.hero-kicker{color:#8fa9ca;font-size:10px;font-weight:800;letter-spacing:2.2px}.hero-kicker span{background:#5ce1ff;box-shadow:0 0 12px #5ce1ff}
+.start-panel h1{margin:17px 0 15px;font-size:clamp(48px,6.4vw,78px);line-height:.98;letter-spacing:-3px;font-style:normal;font-weight:950;color:#f4f8ff;text-shadow:0 5px 30px #000a}.start-panel h1 em{font-style:normal;color:#70ddff;text-shadow:0 0 25px #43bfff55}
+.hero-copy{margin:0;color:#b3c2d9;font-size:14px;line-height:1.9;letter-spacing:.2px}
+.menu-actions{display:flex;gap:10px;margin-top:27px}.menu-actions button{height:54px}.menu-actions #go{display:flex;align-items:center;justify-content:space-between;gap:26px;min-width:190px;padding:0 20px;border:0;border-radius:8px;background:linear-gradient(105deg,#ff4f8b,#a04bdf 56%,#3c8ce9);box-shadow:0 9px 28px #a53f9d55;color:white;font-size:16px}.menu-actions #go b{font-size:21px}.menu-actions #garageOpen{border-color:#78dfff66;background:#09182dbb;color:#d7f5ff}
+.control-row{display:flex;flex-wrap:wrap;gap:8px 15px;margin-top:24px;color:#9eb0cc;font-size:10px}.control-row span{display:flex;align-items:center;gap:6px}kbd{padding:4px 6px;border:1px solid #91b6d355;border-radius:4px;background:#13233b;color:#e7f8ff;font:700 9px ui-monospace,monospace}
+.menu-feature-row{display:flex;gap:0;margin-top:28px;padding-top:20px;border-top:1px solid #ffffff20}.menu-feature-row>div{flex:1;padding:0 12px;border-right:1px solid #ffffff1a}.menu-feature-row>div:first-child{padding-left:0}.menu-feature-row>div:last-child{border:0}.menu-feature-row b{display:block;color:#e5f6ff;font-size:15px;letter-spacing:1px}.menu-feature-row small{margin-top:4px;color:#7f94b7;font-size:8px;letter-spacing:1px;white-space:nowrap}
+.garage-panel{box-sizing:border-box;width:min(660px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto;margin:24px 0 58px clamp(16px,5vw,72px);padding:25px;border:1px solid #74d9ff44;border-radius:16px;background:rgba(5,13,29,.94);box-shadow:0 24px 80px #000a;backdrop-filter:blur(18px)}
+.garage-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}.garage-heading small{color:#7eb6d7;font-size:9px;letter-spacing:2px}.garage-heading h2{margin:6px 0 0;font-size:30px}.garage-heading button{font-size:12px}.garage-wallet{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #ffffff20;color:#a9bad2}.garage-wallet b{color:#ffd66f;font-size:18px}
+#list{margin-top:12px}.car{padding:12px 0;border-bottom:1px solid #ffffff1a}.upgrades{margin-top:20px;background:#071326;border-radius:12px}
+.menu-footer{position:fixed;left:clamp(20px,6vw,104px);right:24px;bottom:18px;display:flex;justify-content:space-between;gap:10px;color:#7890b4;font-size:8px;letter-spacing:1.8px;pointer-events:none}
+body.menu #hud,body.menu #pad,body.menu #open,body.menu #raceStats,body.menu #toast,body.menu #boostUI,body.menu #boostBtn{display:none}
+@media(max-width:700px){#shop{align-items:flex-start;background:linear-gradient(180deg,rgba(4,8,19,.72),rgba(4,8,19,.6) 45%,rgba(4,8,19,.94) 100%)}.start-panel{width:calc(100vw - 24px);margin:16vh 12px 65px;padding:22px 19px}.brand-line{margin-bottom:36px}.start-panel h1{font-size:clamp(46px,13vw,68px)}.hero-copy{font-size:12px}.menu-actions{flex-direction:column}.menu-actions button{width:100%}.menu-feature-row{gap:4px}.menu-feature-row>div{padding:0 7px}.menu-feature-row small{font-size:7px;white-space:normal}.garage-panel{width:calc(100vw - 24px);margin:8vh 12px 64px;padding:18px}.menu-footer{left:14px;right:14px;bottom:10px;font-size:7px;letter-spacing:1px}.live-pill{font-size:8px;padding:6px 8px}}
+
 </style></head><body>
-<div id="hud"><div><div id="spd">0</div>km/h <small id="gear">D · STREET MODE</small></div><div style="text-align:right"><b id="won"></b><br><span id="lap"></span></div></div>
-<div id="drift"></div><div id="boostUI">NITRO <span id="boostPct">100%</span><div id="boostTrack"><div id="boostFill"></div></div></div><button id="boostBtn">N₂O 부스트</button><button id="open">차고</button>
+<div id="bootScreen"><div class="boot-logo">SD<span>·</span></div><div class="boot-title">SEOUL NIGHT DRIVE</div><div class="boot-copy">도심 레이싱 환경을 준비하고 있습니다</div><div class="boot-track"><i></i></div></div>
+<script>
+window.addEventListener('error',function(e){const b=document.getElementById('bootScreen');if(b&&!window.__firstFrameRendered){b.classList.add('boot-error');b.innerHTML='<div class="boot-logo">SD<span>·</span></div><strong>3D 화면을 불러오지 못했어요</strong><p>인터넷 연결과 WebGL 지원을 확인한 뒤 새로고침해 주세요.</p><small>오류: '+String(e.message||'렌더러 초기화 실패').slice(0,120)+'</small>'}});
+window.addEventListener('unhandledrejection',function(e){const b=document.getElementById('bootScreen');if(b&&!window.__firstFrameRendered){b.classList.add('boot-error');b.innerHTML='<div class="boot-logo">SD<span>·</span></div><strong>화면 초기화 중 문제가 발생했어요</strong><p>페이지를 새로고침해 주세요.</p>'}});
+setTimeout(function(){const b=document.getElementById('bootScreen');if(b&&!window.__firstFrameRendered&&!b.classList.contains('boot-error')){b.classList.add('boot-error');b.innerHTML='<div class="boot-logo">SD<span>·</span></div><strong>3D 로딩이 지연되고 있어요</strong><p>브라우저 하드웨어 가속(WebGL)을 켜고 페이지를 새로고침해 주세요.</p>'}},16000);
+</script>
+<div id="qualityTag">RAIN PHYSICS · PBR SURFACES · CINEMATIC LIGHTING</div><div id="hud"><div><div id="spd">0</div>km/h <small id="gear">D · STREET MODE</small></div><div style="text-align:right"><b id="won"></b><br><span id="lap"></span></div></div>
+<div id="raceStats"><div class="stat">드리프트 보너스 <b id="banked">0원</b></div><div class="stat">연속 콤보 <b id="combo">x1</b></div><div class="stat">주행 시간 <b id="timer">00:00</b></div><div class="stat">최고 기록 <b id="best">--:--</b></div></div><div id="toast"></div><div id="drift"></div><div id="boostUI">NITRO <span id="boostPct">100%</span><div id="boostTrack"><div id="boostFill"></div></div></div><button id="boostBtn">N₂O 부스트</button><button id="open">차고</button>
 <div id="pad"><span><button data-k="ArrowLeft">◀</button> <button data-k="ArrowRight">▶</button></span><span><button data-k="Space">드리프트</button> <button data-k="ArrowDown">후진</button> <button data-k="ArrowUp">가속</button></span></div>
-<div id="shop"><div><h1>서울 야경 드리프트</h1><p>강남대로, 테헤란로, 영동대로, 도산대로를 달리는 밤의 레이스</p><p><button id="go">출발하기</button></p><p>방향키·WASD로 운전, 스페이스를 누른 채 꺾으면 드리프트</p><p>보유 금액 <b id="wallet"></b></p><div id="list"></div></div></div>
+<div id="shop">
+  <section id="startPanel" class="start-panel">
+    <div class="brand-line"><span class="brand-mark">SD</span><span><b>SEOUL DRIFT</b><small>NIGHT CITY RACING</small></span><span class="live-pill"><i></i> NIGHT SESSION</span></div>
+    <div class="hero-kicker"><span></span> SOUTH KOREA · ROUTE 01</div>
+    <h1>서울의 밤을<br><em>가로지르다.</em></h1>
+    <p class="hero-copy">비에 젖은 도로, 네온이 번지는 거리.<br>강남의 밤을 달리고, 드리프트로 나만의 차를 완성하세요.</p>
+    <div class="menu-actions"><button id="go"><span>시동 걸기</span><b>↗</b></button><button id="garageOpen">차량 · 튜닝</button></div>
+    <div class="control-row"><span><kbd>W A S D</kbd> 운전</span><span><kbd>SPACE</kbd> 드리프트</span><span><kbd>SHIFT</kbd> 니트로</span></div>
+    <div class="menu-feature-row"><div><b>01</b><small>SEOUL NIGHT LOOP</small></div><div><b>PBR</b><small>WET ROAD LIGHTING</small></div><div><b>FREE</b><small>OPEN CITY DRIVE</small></div></div>
+  </section>
+  <section id="garagePanel" class="garage-panel" hidden>
+    <div class="garage-heading"><div><small>WORKSHOP / CUSTOMIZE</small><h2>차고 & 튜닝</h2></div><button id="garageBack">← 돌아가기</button></div>
+    <p class="garage-wallet">보유 크레딧 <b id="wallet">0원</b></p><div id="list"></div>
+  </section>
+  <div class="menu-footer"><span>SEOUL NIGHT RUN</span><span>RAIN · REFLECTION · NEON</span><span>DRIVE YOUR OWN LINE</span></div>
+</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
@@ -45,6 +106,7 @@ small{display:block;opacity:.75}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
 <script>
 const T=THREE,$=id=>document.getElementById(id),V=(x,y,z)=>new T.Vector3(x,y,z),rnd=Math.random,TAU=Math.PI*2;
+// REALISM EDITION v2.0 · PBR / planar reflections / animated caustics / ACES
 // 강남 실제 교차로 좌표(근사): 강남대로 → 테헤란로 → 영동대로 → 도산대로
 const GEO=[['강남역',37.4979,127.0276],['역삼',37.5006,127.0364],['선릉',37.5045,127.0490],['삼성',37.5088,127.0631],['영동대로',37.5193,127.0587],['청담',37.5255,127.0525],['압구정',37.5227,127.0370],['신사',37.5163,127.0198],['신논현',37.5045,127.0250]];
 const G=GEO.map(g=>V((g[2]-127.040)*30900,0,-(g[1]-37.511)*38850)),path=new T.CurvePath();
@@ -53,14 +115,18 @@ for(let i=0;i<9;i++){const n=(i+1)%9;path.add(new T.QuadraticBezierCurve3(cutc(i
 const at=a=>((a/TAU)%1+1)%1,P=(a,o,y=0)=>{const u=at(a),p=path.getPointAt(u),t=path.getTangentAt(u);return V(p.x+t.z*o,y,p.z-t.x*o)};
 const SM=Array.from({length:1500},(_,i)=>path.getPointAt(i/1500));
 function near(p){let k=0,d=1e12;SM.forEach((q,i)=>{const e=(q.x-p.x)**2+(q.z-p.z)**2;if(e<d){d=e;k=i}});return{a:k/1500*TAU,d:Math.sqrt(d),q:SM[k]}}
-const ren=new T.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,1.5));ren.setSize(innerWidth,innerHeight);
+const ren=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+ren.setPixelRatio(Math.min(devicePixelRatio,1.5));ren.setSize(innerWidth,innerHeight);
+ren.outputEncoding=T.sRGBEncoding;ren.physicallyCorrectLights=true;
 ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
-ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.15;document.body.prepend(ren.domElement);
+ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.08;document.body.prepend(ren.domElement);
 const S=new T.Scene();S.background=new T.Color(0x0a1230);S.fog=new T.FogExp2(0x17204a,.0036);
 const cam=new T.PerspectiveCamera(68,innerWidth/innerHeight,.5,1500);
 S.add(new T.HemisphereLight(0x6d86d8,0x2a1830,.65));
-const moon=new T.DirectionalLight(0xbcd0ff,.9);moon.castShadow=true;moon.shadow.mapSize.set(2048,2048);moon.shadow.radius=4;
-Object.assign(moon.shadow.camera,{left:-60,right:60,top:60,bottom:-60,far:250});S.add(moon,moon.target);
+const moon=new T.DirectionalLight(0xbcd0ff,1.05);moon.castShadow=true;moon.shadow.mapSize.set(2048,2048);moon.shadow.radius=5;
+moon.shadow.bias=-.00018;moon.shadow.normalBias=.035;
+Object.assign(moon.shadow.camera,{left:-66,right:66,top:66,bottom:-66,near:1,far:260});moon.shadow.camera.updateProjectionMatrix();
+S.add(moon,moon.target);
 
 // 절차적 노이즈 → 색, 노멀, 러프니스, AO
 function noise(x,y,n){const h=(i,j)=>{const s=Math.sin((i%n)*127.1+(j%n)*311.7)*43758.5;return s-Math.floor(s)},i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,a=u*u*(3-2*u),b=v*v*(3-2*v);
@@ -71,8 +137,25 @@ for(let y=0;y<256;y++)for(let x=0;x<256;x++){const k=(y*256+x)*4,p=fn(x/256,y/25
 g.putImageData(d,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t}
 const normal=s=>tex((u,v)=>{const e=1/256,n=V((fbm(u-e,v)-fbm(u+e,v))*s,(fbm(u,v+e)-fbm(u,v-e))*s,1).normalize();return[n.x*127+128,n.y*127+128,n.z*127+128]});
 const gray=f=>tex((u,v)=>{const a=f(u,v);return[a,a,a]});
-const road=new T.MeshStandardMaterial({map:tex((u,v)=>{const a=30+fbm(u,v)*55-(fbm(v+.3,u)>.6?14:0);return[a,a,a+7]}),normalMap:normal(3),roughnessMap:gray((u,v)=>fbm(u+.5,v+.2)>.56?35:215),metalness:.25,envMapIntensity:1.6});
-const rock=new T.MeshStandardMaterial({map:tex((u,v)=>{const a=55+fbm(u,v)*110;return[a,a*.93,a*.86]}),normalMap:normal(14),aoMap:gray((u,v)=>Math.min(255,Math.max(0,(fbm(u,v)-.25)*640))),aoMapIntensity:1,roughness:.92,side:T.DoubleSide});
+const micro=(u,v)=>noise(u*220,v*220,220)*.55+noise(u*470,v*470,470)*.45;
+const roadColor=tex((u,v)=>{
+ const broad=fbm(u*1.7,v*1.7),grain=micro(u,v),laneWear=Math.exp(-Math.pow((v-.5)*7.5,2));
+ const crack=noise(u*92,v*68,92)>.82&&noise(u*170,v*122,170)>.54?1:0;
+ const a=Math.max(15,Math.min(105,34+broad*34+grain*12-laneWear*8-crack*18));
+ return[a,a*1.025,a*1.08];
+});
+const roadRough=gray((u,v)=>{
+ const puddle=noise(u*17+3,v*13+5,17)>.69&&noise(u*41,v*33,41)>.45;
+ const worn=Math.exp(-Math.pow((v-.5)*6,2));
+ return puddle?24:Math.max(52,Math.min(238,188-worn*68+fbm(u,v)*32));
+});
+const roadAO=gray((u,v)=>{
+ const seam=(noise(u*55,v*13,55)>.72)?42:210;
+ const edge=Math.min(1,Math.abs(v-.5)*3.2);
+ return Math.max(38,Math.min(255,seam*(.78+edge*.22)));
+});
+const road=new T.MeshStandardMaterial({map:roadColor,normalMap:normal(6.5),roughnessMap:roadRough,aoMap:roadAO,aoMapIntensity:1.15,metalness:.18,envMapIntensity:1.9});
+const rock=new T.MeshStandardMaterial({map:tex((u,v)=>{const a=48+fbm(u*1.8,v*1.8)*125+micro(u,v)*20;return[a,a*.96,a*.91]}),normalMap:normal(22),roughnessMap:gray((u,v)=>Math.max(150,Math.min(250,218-fbm(u,v)*36))),aoMap:gray((u,v)=>Math.max(30,Math.min(255,(fbm(u*2,v*2)-.16)*410))),aoMapIntensity:1.35,roughness:.96,side:T.DoubleSide});
 
 function add(g,m,p,cast){const o=new T.Mesh(g,m);if(p)o.position.copy(p);o.castShadow=!!cast;o.receiveShadow=true;S.add(o);return o}
 function strip(o1,o2,y1,y2,m,rows=1,bump=0,rep=4){const N=900,pos=[],uv=[],ix=[];
@@ -80,10 +163,18 @@ for(let i=0;i<=N;i++)for(let j=0;j<=rows;j++){const a=i/N*TAU,k=j/rows,n=bump*(n
 if(i<N&&j<rows){const q=i*(rows+1)+j,w=q+rows+1;ix.push(q,q+1,w,q+1,w+1,w)}}
 const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('uv2',g.attributes.uv);g.setIndex(ix);g.computeVertexNormals();return add(g,m)}
 strip(18,-18,0,0,road,1,0,6);
-const flat=c=>new T.MeshBasicMaterial({color:c}),soil=new T.MeshStandardMaterial({color:0x222033,roughness:1});
-const ground=new T.Mesh(new T.PlaneGeometry(6000,6000),soil);ground.rotation.x=-Math.PI/2;ground.position.y=-.3;ground.receiveShadow=true;S.add(ground);
-const paver=new T.MeshStandardMaterial({map:tex((u,v)=>{const l=(u*8%1<.07||v*8%1<.07)?90:150+fbm(u,v)*50;return[l,l*.82,l*.7]}),roughness:.9});
+const flat=c=>new T.MeshBasicMaterial({color:c});
+const soil=new T.MeshStandardMaterial({color:0xffffff,map:tex((u,v)=>{const n=fbm(u*2,v*2)*55+micro(u,v)*18;return[22+n,25+n,43+n*1.25]}),normalMap:normal(5),roughnessMap:gray((u,v)=>195+fbm(u,v)*45),aoMap:gray((u,v)=>150+fbm(u,v)*70),aoMapIntensity:.85,roughness:1});
+const groundGeo=new T.PlaneGeometry(6000,6000);groundGeo.setAttribute('uv2',groundGeo.attributes.uv);
+const ground=new T.Mesh(groundGeo,soil);ground.rotation.x=-Math.PI/2;ground.position.y=-.3;ground.receiveShadow=true;S.add(ground);
+const paver=new T.MeshStandardMaterial({map:tex((u,v)=>{const seam=(u*8%1<.065||v*8%1<.065);const l=seam?76:142+fbm(u,v)*58+micro(u,v)*12;return[l,l*.84,l*.73]}),normalMap:normal(8),roughnessMap:gray((u,v)=>215-fbm(u,v)*38),aoMap:gray((u,v)=>noise(u*8,v*8,8)>.92?55:220),aoMapIntensity:1.1,roughness:.9});
 for(const d of[1,-1]){strip(d*30,d*18.6,.12,.12,paver,1,0,2);strip(d*18.6,d*18,.45,.45,flat(0xd8dbe6));strip(d*17.2,d*16.8,.04,.04,flat(0xffffff));strip(d*.6,d*.25,.04,.04,flat(0xffc21a))}
+// Roadside fractured stone and concrete chunks: vertex deformation + normal/roughness/AO maps.
+const fracturedGeo=new T.IcosahedronGeometry(1,3),fracturedPos=fracturedGeo.attributes.position;
+for(let vi=0;vi<fracturedPos.count;vi++){const x=fracturedPos.getX(vi),y=fracturedPos.getY(vi),z=fracturedPos.getZ(vi);const n=fbm(x*1.9+z*.7+2.3,y*2.1-x*.4+1.7);const f=.78+n*.38+micro(x*.7+1.2,z*.8+2.4)*.12;fracturedPos.setXYZ(vi,x*f,y*f,z*f)}
+fracturedGeo.computeVertexNormals();fracturedGeo.setAttribute('uv2',fracturedGeo.attributes.uv);
+const fracturedStones=new T.InstancedMesh(fracturedGeo,rock,190),stoneDummy=new T.Object3D();fracturedStones.castShadow=true;fracturedStones.receiveShadow=true;fracturedStones.frustumCulled=false;
+for(let si=0;si<190;si++){const a=rnd()*TAU,side=si%2?1:-1;stoneDummy.position.copy(P(a,side*(27+rnd()*10),.12));stoneDummy.position.y=.35+rnd()*.45;stoneDummy.rotation.set(rnd()*.28,rnd()*TAU,rnd()*.22);stoneDummy.scale.set(1.1+rnd()*2.8,.32+rnd()*.92,.8+rnd()*2.1);stoneDummy.updateMatrix();fracturedStones.setMatrixAt(si,stoneDummy.matrix)}S.add(fracturedStones);
 const dash=new T.PlaneGeometry(.35,6).rotateX(-Math.PI/2),white=flat(0xe8ecff);
 for(let i=0;i<500;i++){const a=i/500*TAU,t=path.getTangentAt(at(a));for(const o of[-9,-4.6,4.6,9]){const m=new T.Mesh(dash,white);m.position.copy(P(a,o,.04));m.rotation.y=Math.atan2(t.x,t.z);S.add(m)}}
 // 건물, 창문
@@ -99,18 +190,29 @@ const a=near(G[i<4?i:i+1]).a,o=add(new T.PlaneGeometry(14,7),new T.MeshBasicMate
 // 가로등 + 빛줄기 안개
 const beam=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,
 vertexShader:'varying vec3 n,v;varying vec2 u;void main(){u=uv;n=normalMatrix*normal;vec4 p=modelViewMatrix*vec4(position,1.);v=-p.xyz;gl_Position=projectionMatrix*p;}',
-fragmentShader:'varying vec3 n,v;varying vec2 u;void main(){float e=pow(abs(dot(normalize(n),normalize(v))),2.);gl_FragColor=vec4(1.,.76,.45,e*u.y*u.y*.3*smoothstep(3.,30.,length(v)));}'});
+fragmentShader:'varying vec3 n,v;varying vec2 u;void main(){float view=pow(max(dot(normalize(n),normalize(v)),0.),1.35);float radial=1.-smoothstep(.08,.72,length(u-.5)*1.7);float dist=exp(-length(v)*.025);float shafts=view*radial*u.y*u.y*dist*.5;gl_FragColor=vec4(1.,.78,.52,shafts);}'});
 const cone=new T.ConeGeometry(6,11,24,1,true),pole=new T.CylinderGeometry(.15,.2,11,6);
 for(let i=0;i<60;i++){const a=i/60*TAU;add(pole,stone,P(a,19.5,5.5),true);add(new T.SphereGeometry(.55,10,8),glow(0xffd08a),P(a,18.5,11));add(cone,beam,P(a,18.5,5.5))}
+// Fine ground-hugging mist: soft alpha sprites catch nearby neon and headlight beams.
+const mistCanvas=document.createElement('canvas');mistCanvas.width=mistCanvas.height=128;const mgc=mistCanvas.getContext('2d');
+const mistGrad=mgc.createRadialGradient(64,64,4,64,64,62);mistGrad.addColorStop(0,'rgba(205,220,255,.34)');mistGrad.addColorStop(.45,'rgba(145,170,220,.14)');mistGrad.addColorStop(1,'rgba(90,120,180,0)');mgc.fillStyle=mistGrad;mgc.fillRect(0,0,128,128);
+const mistTex=new T.CanvasTexture(mistCanvas),mistSprites=[];
+for(let i=0;i<48;i++){const a=rnd()*TAU,side=i%2?1:-1,sp=new T.Sprite(new T.SpriteMaterial({map:mistTex,color:0x9db5dd,transparent:true,opacity:.20+rnd()*.12,depthWrite:false}));sp.position.copy(P(a,side*(14+rnd()*13),.45+rnd()*1.2));const size=7+rnd()*14;sp.scale.set(size,size*.52,1);S.add(sp);mistSprites.push({sp,phase:rnd()*TAU,speed:.12+rnd()*.15});}
 // 청사초롱: 속까지 비치는 근사 SSS
 const sss=c=>new T.ShaderMaterial({uniforms:{c:{value:new T.Color(c)}},vertexShader:'varying vec3 n,v,q;void main(){q=position;n=normalMatrix*normal;vec4 p=modelViewMatrix*vec4(position,1.);v=-p.xyz;gl_Position=projectionMatrix*p;}',
-fragmentShader:'uniform vec3 c;varying vec3 n,v,q;void main(){float f=max(dot(normalize(n),normalize(v)),0.);float thin=.35+pow(f,3.)*1.1;float rib=.85+.15*sin(atan(q.x,q.z)*12.);gl_FragColor=vec4(c*thin*rib+vec3(1.,.6,.2)*pow(f,8.)*.5,1.);}'});
+fragmentShader:'uniform vec3 c;varying vec3 n,v,q;void main(){float f=max(dot(normalize(n),normalize(v)),0.);float back=pow(max(dot(-normalize(n),normalize(vec3(.28,.82,.48))),0.),2.2);float thin=.28+pow(f,3.)*.9+back*1.25;float rib=.82+.18*sin(atan(q.x,q.z)*12.);gl_FragColor=vec4(c*thin*rib+vec3(1.,.58,.24)*(pow(f,8.)*.45+back*.38),1.);}'});
 const lg=new T.CylinderGeometry(.8,.8,1.8,16),red=sss(0xff3048),blue=sss(0x3070ff);
 for(let i=0;i<120;i++)add(lg,i%2?red:blue,P(i/120*TAU,-19.5,2.6));
 // 인스턴싱 거리: 빌딩, 벽돌 상가, 네온 창, 가로수, 녹슨 가드레일
 const D=new T.Object3D(),C=new T.Color();
 function inst(g,m,n,fn){const o=new T.InstancedMesh(g,m,n);o.frustumCulled=false;for(let i=0;i<n;i++){D.scale.set(1,1,1);D.rotation.set(0,0,0);const c=fn(i,i/n*TAU);if(near(D.position).d<18+Math.max(D.scale.x,D.scale.z)*.6)D.scale.set(0,0,0);D.updateMatrix();o.setMatrixAt(i,D.matrix);if(c)o.setColorAt(i,C.set(c))}S.add(o);return o}
 const put=(a,off,y,x,h,z)=>{D.position.copy(P(a,off,y));D.rotation.y=-a;D.scale.set(x,h,z)};
+// Low-poly fractured rock shoulders: uneven silhouettes, deeply textured faces and AO creases.
+const rockGeo=new T.IcosahedronGeometry(1,1);rockGeo.setAttribute('uv2',rockGeo.attributes.uv);
+inst(rockGeo,rock,520,(i,a)=>{
+ const side=i%2?1:-1,off=side*(34+rnd()*18),sx=1.1+rnd()*3.2,sy=.55+rnd()*1.8,sz=1.4+rnd()*3.5;
+ D.position.copy(P(a,off,sy*.65));D.rotation.set((rnd()-.5)*.5,rnd()*TAU,(rnd()-.5)*.45);D.scale.set(sx,sy,sz);return null;
+});
 inst(box,bm,1400,(i,a)=>{const h=12+rnd()*50;put(a,(i%2?1:-1)*(55+rnd()*190),h/2,6+rnd()*9,h,6+rnd()*9)});
 const brick=tex((u,v)=>{const row=v*16|0,x=(u*8+(row%2)*.5)%1,n=fbm(u,v)*60;return v*16%1<.1||x<.05?[120,112,105]:[95+n,42+n*.4,32+n*.3]});
 inst(box,new T.MeshStandardMaterial({map:brick,normalMap:normal(4),roughness:.85}),300,(i,a)=>{const h=4+rnd()*7;put(a,34+rnd()*7,h/2,4,h,3+rnd()*2)});
@@ -152,17 +254,32 @@ const ring=o=>Array.from({length:700},(_,i)=>{const p=P(i/700*TAU,o);return new 
 const a1=ring(18),a2=ring(-18),area=x=>Math.abs(T.ShapeUtils.area(x)),rs=new T.Shape(area(a1)>area(a2)?a1:a2);rs.holes.push(new T.Path(area(a1)>area(a2)?a2:a1));
 const wet=new T.Reflector(new T.ShapeGeometry(rs),{textureWidth:768,textureHeight:768,clipBias:.003,shader:{uniforms:{color:{value:null},tDiffuse:{value:null},textureMatrix:{value:null}},
 vertexShader:'uniform mat4 textureMatrix;varying vec4 u;varying vec3 w;void main(){u=textureMatrix*vec4(position,1.);w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-fragmentShader:'uniform sampler2D tDiffuse;varying vec4 u;varying vec3 w;void main(){float m=smoothstep(.2,.7,sin(w.x*.13+sin(w.z*.21)*2.)*sin(w.z*.17+sin(w.x*.09)*2.));vec3 r=texture2DProj(tDiffuse,u).rgb;float f=pow(1.-normalize(cameraPosition-w).y,2.);gl_FragColor=vec4(r,mix(.08,.45,m)*(.45+.55*f));}'}});
+fragmentShader:'uniform sampler2D tDiffuse;varying vec4 u;varying vec3 w;void main(){float rip=sin(w.x*.13+sin(w.z*.21)*2.)*sin(w.z*.17+sin(w.x*.09)*2.);float m=smoothstep(.08,.72,rip);vec3 r=texture2DProj(tDiffuse,u).rgb;float f=pow(1.-abs(normalize(cameraPosition-w).y),2.);float fres=.35+.65*f;gl_FragColor=vec4(r*fres,mix(.055,.42,m)*(.45+.55*f));}'}});
 wet.rotation.x=-Math.PI/2;wet.position.y=.015;wet.material.transparent=true;wet.material.depthWrite=false;S.add(wet);
+// Animated water caustics: refracted light-like bands move over puddled asphalt.
+const causticMat=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,
+ uniforms:{uTime:{value:0}},
+ vertexShader:'varying vec3 vWorld;void main(){vec4 w=modelMatrix*vec4(position,1.);vWorld=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+ fragmentShader:'uniform float uTime;varying vec3 vWorld;void main(){float a=sin(vWorld.x*.22+uTime*1.15+sin(vWorld.z*.17-uTime*.7)*1.8);float b=sin(vWorld.z*.25-uTime*1.32+sin(vWorld.x*.13+uTime*.6)*1.6);float c=pow(max(0.,a*b),5.);float d=pow(max(0.,sin((vWorld.x+vWorld.z)*.34-uTime*1.8)),10.)*.22;float light=c*.85+d;gl_FragColor=vec4(vec3(.28,.58,.92)*light,light*.24);}'
+});
+const caustics=new T.Mesh(new T.ShapeGeometry(rs),causticMat);caustics.rotation.x=-Math.PI/2;caustics.position.y=.023;S.add(caustics);
 const CARS=[['현대 아반떼 N',0,52,1,0x3aa0ff,1.45,.2],['기아 스팅어',3000,58,1.08,0xd8283a,1.4,.1],['BMW M4',8000,64,1.16,0x2fd18c,1.35,.3],['포르쉐 911',15000,70,1.28,0xf2f2f2,1.3,-.5],['파가니 와이라',30000,77,1.36,0x9aa4b8,1.12,0],['람보르기니 우라칸',50000,83,1.42,0xffc61a,1.08,.35],['부가티 시론',90000,95,1.5,0x1c3fd6,1.18,-.1]];
-let save={won:0,own:[0],cur:0};try{save=JSON.parse(localStorage.getItem('sd'))||save}catch(e){}
+let save={won:0,own:[0],cur:0,upgrades:{engine:0,handling:0,nitro:0},best:0};
+try{save=JSON.parse(localStorage.getItem('sd'))||save}catch(e){}
+save.upgrades=Object.assign({engine:0,handling:0,nitro:0},save.upgrades||{});save.own=Array.isArray(save.own)?save.own:[0];save.best=Number(save.best)||0;
 const store=()=>{try{localStorage.setItem('sd',JSON.stringify(save))}catch(e){}};
 const car=new T.Group(),body=new T.Group();car.add(body);const me=body;S.add(car);
 function build(body=me,n=save.cur){body.clear();const [,,,,col,h,c]=CARS[n];
 const paint=new T.MeshPhysicalMaterial({color:col,metalness:.7,roughness:.25,clearcoat:1});
 const sc=document.createElement('canvas');sc.width=sc.height=256;const sx=sc.getContext('2d');sx.fillStyle='#aaa';sx.fillRect(0,0,256,256);for(let i=0;i<220;i++){const x=rnd()*256,y=rnd()*256;sx.strokeStyle=rnd()>.5?'#fff':'#666';sx.lineWidth=.6;sx.beginPath();sx.moveTo(x,y);sx.lineTo(x+rnd()*30,y+rnd()*5);sx.stroke()}
 const st=new T.CanvasTexture(sc);st.wrapS=st.wrapT=T.RepeatWrapping;paint.roughness=.38;paint.roughnessMap=paint.clearcoatRoughnessMap=st;
-paint.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(.3,.75,1.)*pow(1.-abs(dot(normal,normalize(vViewPosition))),3.)*.8;')};
+paint.onBeforeCompile=shader=>{
+ shader.uniforms.uRimTint={value:new T.Color(col)};
+ shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vFresnelNormal;');
+ shader.vertexShader=shader.vertexShader.replace('#include <defaultnormal_vertex>','#include <defaultnormal_vertex>\nvFresnelNormal=normalize(transformedNormal);');
+ shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uRimTint;\nvarying vec3 vFresnelNormal;');
+ shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nfloat rimFacing=max(dot(normalize(vFresnelNormal),normalize(vViewPosition)),0.0);\nfloat fresnelRim=pow(1.0-rimFacing,3.2);\ntotalEmissiveRadiance+=uRimTint*fresnelRim*.72;');
+};
 const glass=new T.MeshStandardMaterial({color:0x0a1020,metalness:.9,roughness:.08}),tire=new T.MeshStandardMaterial({color:0x0b0b0d,roughness:.9});
 const ext=(pts,w,m)=>{const s=new T.Shape(pts.map(p=>new T.Vector2(p[0],p[1]))),g=new T.ExtrudeGeometry(s,{depth:w,bevelSize:.12,bevelThickness:.12,bevelSegments:3});g.rotateY(-Math.PI/2);g.translate(w/2,0,0);const o=new T.Mesh(g,m);o.castShadow=true;body.add(o)};
 ext([[-2.3,.4],[2.3,.4],[2.4,.7],[1.9,h*.65],[.8,h*.72],[-1.6,h*.78],[-2.3,h*.72]],1.9,paint);
@@ -197,7 +314,9 @@ build();
 const AI=[1,2,3,4,5,6].map((n,i)=>{const g=new T.Group();build(g,n);S.add(g);return{g,i,lane:i%2?7:-7,s:.09+i*.045,v:0}});
 const hb=new T.ConeGeometry(2.2,14,20,1,true).rotateX(-Math.PI/2).translate(0,0,7);
 for(const x of[-.65,.65]){const m=new T.Mesh(hb,new T.MeshBasicMaterial({color:0xbfdcff,transparent:true,opacity:.045,depthWrite:false,blending:T.AdditiveBlending}));m.position.set(x,.75,2.5);car.add(m)}
-const hl=new T.SpotLight(0xdcecff,1.6,60,.55,.6);hl.position.set(0,1,2);hl.target.position.set(0,0,18);car.add(hl,hl.target);
+const headlamps=[];
+for(const x of[-.66,.66]){const light=new T.SpotLight(0xdcecff,3.2,72,.24,.52,1.35);light.position.set(x,.78,2.35);light.target.position.set(x*.35,.05,34);car.add(light,light.target);headlamps.push(light)}
+const hl=new T.SpotLight(0xdcecff,1.2,60,.55,.6);hl.position.set(0,1,2);hl.target.position.set(0,0,18);car.add(hl,hl.target);
 const rp=[];for(let i=0;i<1400;i++){const x=rnd()*80-40,y=rnd()*30,z=rnd()*80-40;rp.push(x,y,z,x+.12,y+1.1,z)}
 const rg=new T.BufferGeometry();rg.setAttribute('position',new T.Float32BufferAttribute(rp,3));
 const rain=new T.LineSegments(rg,new T.LineBasicMaterial({color:0x9fc4ff,transparent:true,opacity:.22}));rain.frustumCulled=false;S.add(rain);
@@ -208,23 +327,33 @@ const smoke=[],sg=new T.SphereGeometry(.5,8,6);let mi=0,si=0;
 for(let i=0;i<500;i++){const m=add(mg,mm);m.visible=false;marks.push(m)}
 for(let i=0;i<60;i++){const m=new T.Mesh(sg,new T.MeshBasicMaterial({color:0xaab4d8,transparent:true,opacity:0,depthWrite:false}));S.add(m);smoke.push(m)}
 
-const comp=new T.EffectComposer(ren);comp.addPass(new T.RenderPass(S,cam));comp.addPass(new T.UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),.75,.5,.82));
+const comp=new T.EffectComposer(ren);comp.addPass(new T.RenderPass(S,cam));const bloom=new T.UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),.9,.62,.72);comp.addPass(bloom);
 comp.addPass(new T.ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D tDiffuse;varying vec2 u;void main(){vec3 c=texture2D(tDiffuse,u).rgb;float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.14);c*=mix(vec3(.88,1.02,1.14),vec3(1.12,1.,.9),smoothstep(.1,.75,l));c=(c-.5)*1.07+.5;c*=1.-.55*pow(length(u-.5),2.2);gl_FragColor=vec4(c,1.);}'}));
 const pos=P(0,-7),vel=V(0,0,0);const t0=path.getTangentAt(0);let head=Math.atan2(t0.x,t0.z),run=false,pts=0,lap=1,prog=0,last=0,msg='',mt=0;
-const K={},map={KeyW:'ArrowUp',KeyS:'ArrowDown',KeyA:'ArrowLeft',KeyD:'ArrowRight',ShiftLeft:'Shift',ShiftRight:'Shift'};let nitro=100;
+const K={},map={KeyW:'ArrowUp',KeyS:'ArrowDown',KeyA:'ArrowLeft',KeyD:'ArrowRight',ShiftLeft:'Shift',ShiftRight:'Shift'};let nitro=100,boosting=false,combo=0,comboTimer=0,banked=0,raceTime=0,toastTimer=0;
 const key=(e,v)=>{K[map[e.code]||e.code]=v;if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault()};
 onkeydown=e=>run&&key(e,1);onkeyup=e=>key(e,0);onblur=()=>{for(const k in K)K[k]=0};
 document.querySelectorAll('[data-k]').forEach(b=>{b.onpointerdown=()=>K[b.dataset.k]=1;b.onpointerup=b.onpointercancel=b.onpointerleave=()=>K[b.dataset.k]=0});
 function shop(){$('list').innerHTML='';CARS.forEach((c,i)=>{const d=document.createElement('div');d.className='car';const own=save.own.includes(i);
 d.innerHTML=`<span><b style="border-left:6px solid #${c[4].toString(16).padStart(6,'0')};padding-left:8px">${c[0]}</b><small>속도 <i class="bar" style="width:${c[2]}px"></i>${Math.round(c[2]*3.6)}km/h</small><small>핸들링 <i class="bar" style="width:${(c[3]-.7)*100}px"></i></small></span>`;const b=document.createElement('button');
 b.textContent=save.cur===i?'선택됨':own?'선택':c[1].toLocaleString()+'원';b.disabled=!own&&save.won<c[1];if(b.disabled)b.style.opacity=.45;
-b.onclick=()=>{if(!own){save.won-=c[1];save.own.push(i)}save.cur=i;store();build();shop()};d.append(b);$('list').append(d)});$('wallet').textContent=Math.floor(save.won).toLocaleString()+'원';document.body.classList.add('menu')}
-$('open').onclick=()=>{run=false;onblur();vel.set(0,0,0);shop();$('shop').hidden=false;$('open').blur()};
+b.onclick=()=>{if(!own){save.won-=c[1];save.own.push(i)}save.cur=i;store();build();shop()};d.append(b);$('list').append(d)});
+const up=[['engine','엔진 ECU','최고속도 +8%',5000],['handling','서스펜션','조향 반응 +10%',4500],['nitro','니트로 탱크','소모량 감소·충전량 증가',4000]];
+const panel=document.createElement('section');panel.className='upgrades';panel.innerHTML='<b>퍼포먼스 튜닝</b><small>구매한 튜닝은 저장되며 모든 차량에 적용됩니다.</small>';
+up.forEach(([key,name,desc,cost])=>{const level=save.upgrades[key]||0,price=Math.round(cost*Math.pow(1.7,level));const row=document.createElement('div');row.className='upgrade';const info=document.createElement('span');info.innerHTML=`<b>${name} Lv.${level}/5</b><small>${desc}</small>`;const btn=document.createElement('button');btn.textContent=level>=5?'MAX':price.toLocaleString()+'원';btn.disabled=level>=5||save.won<price;btn.onclick=()=>{if(save.won<price||level>=5)return;save.won-=price;save.upgrades[key]=level+1;store();shop()};row.append(info,btn);panel.append(row)});
+const reset=document.createElement('button');reset.id='reset';reset.textContent='진행 데이터 초기화';reset.onclick=()=>{if(confirm('보유 차량, 튜닝, 금액과 기록을 모두 초기화할까요?')){save={won:0,own:[0],cur:0,upgrades:{engine:0,handling:0,nitro:0},best:0};store();build();shop()}};panel.append(reset);$('list').append(panel);
+$('wallet').textContent=Math.floor(save.won).toLocaleString()+'원';document.body.classList.add('menu')}
+let garageReturnToRace=false;
+function openGarage(fromRace){garageReturnToRace=!!fromRace;run=false;onblur();shop();$('startPanel').hidden=true;$('garagePanel').hidden=false;$('shop').hidden=false;document.body.classList.add('menu')}
+$('open').onclick=()=>{openGarage(true);$('open').blur()};
+$('garageOpen').onclick=()=>openGarage(false);
+$('garageBack').onclick=()=>{if(garageReturnToRace){$('shop').hidden=true;document.body.classList.remove('menu');run=true}else{$('garagePanel').hidden=true;$('startPanel').hidden=false;document.body.classList.add('menu')}};
 $('boostBtn').onpointerdown=()=>K.Shift=1;$('boostBtn').onpointerup=$('boostBtn').onpointercancel=$('boostBtn').onpointerleave=()=>K.Shift=0;
 $('go').onclick=()=>{document.body.classList.remove('menu');run=true;$('shop').hidden=true;$('go').blur()};
 shop();
-function step(dt){const [,,top,hand]=CARS[save.cur];
-const boosting=!!K.Shift&&nitro>0;nitro=Math.max(0,Math.min(100,nitro+(boosting?-34:10)*dt));const vmax=top*(boosting?1.52:1);
+function step(dt){const [,,baseTop,baseHand]=CARS[save.cur];
+const top=baseTop*(1+(save.upgrades.engine||0)*.08),hand=baseHand*(1+(save.upgrades.handling||0)*.10);
+boosting=!!K.Shift&&nitro>0;nitro=Math.max(0,Math.min(100,nitro+(boosting?-(34-(save.upgrades.nitro||0)*3.2):(10+(save.upgrades.nitro||0)*2.5))*dt));const vmax=top*(boosting?1.52:1);
 const f=V(Math.sin(head),0,Math.cos(head)),r=V(f.z,0,-f.x);let vf=vel.dot(f),vr=vel.dot(r);
 const turn=(K.ArrowLeft?1:0)-(K.ArrowRight?1:0),drift=K.Space&&Math.abs(vf)>12;
 if(K.ArrowUp)vf+=top*(boosting?.9:.45)*(1-Math.max(vf,0)/vmax)*dt;if(K.ArrowDown)vf-=(vf>0?45:14)*dt;vf=Math.max(-15,Math.min(vmax,vf*(1-(drift?.16:.08)*dt)));if(boosting)vf=Math.min(vmax,vf+top*.22*dt);
@@ -238,23 +367,29 @@ for(const o of AI){const t1=path.getTangentAt(at(o.s)),t2=path.getTangentAt(at(o
 const goal=top*(.72+o.i*.035)*(t1.dot(t2)<.93?.6:1);o.v+=(goal-o.v)*Math.min(1,dt*.7);o.s+=o.v*dt/L*TAU;
 const p=P(o.s,o.lane),dx=pos.x-p.x,dz=pos.z-p.z,d=Math.hypot(dx,dz);if(d<3.6&&d>0){pos.x+=dx/d*(3.6-d);pos.z+=dz/d*(3.6-d);vel.multiplyScalar(.97);o.v*=.98}}
 let da=a-last;if(da>Math.PI)da-=TAU;if(da<-Math.PI)da+=TAU;last=a;prog+=da;
-if(prog>=TAU*lap){lap++;save.won+=2000;msg='완주 +2,000원';mt=2;store()}
+if(prog>=TAU*lap){lap++;save.won+=2000;msg='완주 +2,000원';mt=2;toastTimer=2;const lapTime=raceTime;if(!save.best||lapTime<save.best){save.best=lapTime;msg='신기록! '+fmtTime(lapTime);toastTimer=3}raceTime=0;store()}
 const sliding=Math.abs(vr)>5&&Math.abs(vf)>10;
 if(sliding){pts+=Math.abs(vr*vf)*dt*.5;for(const x of[-1,1]){const p=pos.clone().addScaledVector(r,x).addScaledVector(f,-1.5);const m=marks[mi++%500];m.position.copy(p).setY(.04);m.rotation.y=Math.atan2(vel.x,vel.z);m.visible=true;const s=smoke[si++%60];s.position.copy(p).setY(.4);s.scale.setScalar(.6);s.material.opacity=.3}}
-else if(pts>20){const g=Math.round(pts);save.won+=g;msg=`드리프트 성공 +${g.toLocaleString()}원`;mt=1.5;pts=0;store()}
+else if(pts>20){const raw=Math.round(pts);combo=comboTimer>0?Math.min(5,combo+1):1;comboTimer=8;const g=Math.round(raw*(1+(combo-1)*.35));banked+=g;save.won+=g;msg=`DRIFT BONUS +${g.toLocaleString()}원  ·  x${combo}`;mt=2.2;toastTimer=2.2;pts=0;store()}
 body.rotation.z+=(vr*.006-body.rotation.z)*Math.min(1,dt*8)}
+const fmtTime=t=>{const m=Math.floor(t/60),sec=Math.floor(t%60),cs=Math.floor((t%1)*100);return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0')+'.'+String(cs).padStart(2,'0')};
 const clock=new T.Clock(),look=V(0,0,0);
-(function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);if(run)step(dt);
+(function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);if(run){step(dt);raceTime+=dt}comboTimer=Math.max(0,comboTimer-dt);if(comboTimer<=0)combo=0;toastTimer=Math.max(0,toastTimer-dt);
+causticMat.uniforms.uTime.value=clock.elapsedTime;
+for(const f of mistSprites){f.phase+=dt*f.speed;f.sp.position.y=.48+Math.sin(f.phase)*.18;f.sp.material.opacity=.16+.06*Math.sin(f.phase*.7);}
 for(const o of AI){o.g.position.copy(P(o.s,o.lane));const t=path.getTangentAt(at(o.s));o.g.rotation.y=Math.atan2(t.x,t.z)}
 car.position.copy(pos);car.rotation.y=head;
 for(const s of smoke){s.material.opacity*=Math.exp(-2.5*dt);s.scale.addScalar(3*dt);s.position.y+=dt}
 const f=V(Math.sin(head),0,Math.cos(head)),sp=vel.length();
-if(run){cam.clearViewOffset();cam.position.lerp(pos.clone().addScaledVector(f,-10.5).setY(4.6),1-Math.exp(-6*dt));look.copy(pos).addScaledVector(f,5).setY(1.2)}else{const q=clock.elapsedTime*.22+2.4,W=innerWidth,H=innerHeight;cam.setViewOffset(W,H,W>700?-W*.2:0,W>700?0:H*.1,W,H);cam.position.set(pos.x+Math.sin(q)*9.5,3.1,pos.z+Math.cos(q)*9.5);look.copy(pos).setY(1)}cam.lookAt(look);
+if(run){cam.clearViewOffset();cam.position.lerp(pos.clone().addScaledVector(f,-10.5).setY(4.6),1-Math.exp(-6*dt));look.copy(pos).addScaledVector(f,5).setY(1.2)}else{cam.clearViewOffset();const q=clock.elapsedTime*.105+2.25;const menuCam=V(pos.x+Math.sin(q)*15.5,6.8,pos.z+Math.cos(q)*15.5);cam.position.lerp(menuCam,1-Math.exp(-1.7*dt));look.copy(pos).addScaledVector(f,1.2).setY(1.35)}cam.lookAt(look);
 rain.position.set(pos.x,-((clock.elapsedTime*28)%10),pos.z);
-cam.fov=68+sp*.18+(K.Shift&&nitro>0?5:0);cam.updateProjectionMatrix();
-moon.position.copy(pos).add(V(-45,70,30));moon.target.position.copy(pos);
+cam.fov=(run?66:62)+sp*.16+(K.Shift&&nitro>0?5:0);cam.updateProjectionMatrix();
+moon.position.copy(pos).add(V(-45,70,30));moon.target.position.copy(pos);moon.shadow.camera.position.copy(moon.position);moon.shadow.camera.updateMatrixWorld();
 
-$('spd').textContent=Math.round(sp*3.6);$('gear').textContent=(K.ArrowDown?'R':'D')+' · '+(boosting?'NITRO':K.Space?'DRIFT':'STREET MODE');$('boostFill').style.width=nitro+'%';$('boostPct').textContent=Math.round(nitro)+'%';$('boostFill').style.filter=boosting?'brightness(1.8)':'none';$('lap').textContent=lap+'번째 바퀴, '+(1+AI.filter(o=>o.s>prog).length)+'위/7';$('won').textContent=Math.floor(save.won).toLocaleString()+'원';
-mt-=dt;$('drift').textContent=pts>20?'드리프트 '+Math.round(pts):mt>0?msg:'';comp.render()})();
+$('spd').textContent=Math.round(sp*3.6);$('gear').textContent=(K.ArrowDown?'R':'D')+' · '+(boosting?'NITRO':K.Space?'DRIFT':'STREET MODE');$('banked').textContent=banked.toLocaleString()+'원';$('combo').textContent='x'+Math.max(1,combo);$('timer').textContent=fmtTime(raceTime);$('best').textContent=save.best?fmtTime(save.best):'--:--';$('toast').textContent=toastTimer>0?msg:'';$('boostFill').style.width=nitro+'%';$('boostUI').style.color=boosting?'#ffe27a':'#bfeeff';$('boostPct').textContent=Math.round(nitro)+'%';$('boostFill').style.filter=boosting?'brightness(1.8)':'none';$('lap').textContent=lap+'번째 바퀴, '+(1+AI.filter(o=>o.s>prog).length)+'위/7';$('won').textContent=Math.floor(save.won).toLocaleString()+'원';
+mt-=dt;$('drift').textContent=pts>20?'드리프트 '+Math.round(pts):mt>0?msg:'';
+try{comp.render()}catch(renderError){console.warn('Post-processing fallback:',renderError);try{ren.render(S,cam)}catch(fatalRenderError){console.error(fatalRenderError)}}
+if(!window.__firstFrameRendered){window.__firstFrameRendered=true;document.body.classList.add('ready');}
+})();
 onresize=()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight);comp.setSize(innerWidth,innerHeight)};
 </script></body></html>
