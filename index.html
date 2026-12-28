@@ -96,6 +96,30 @@ body.menu #hud,body.menu #pad,body.menu #open,body.menu #raceStats,body.menu #to
 #speedWrap:after{content:'AKARI / R';position:absolute;right:15px;bottom:13px;color:#a4bacd;font-size:7px;letter-spacing:1.6px}
 body.menu #miniMapWrap,body.menu #speedWrap,body.menu #wideCue{display:none}
 @media(max-width:700px){#routeHeader{left:10px;top:10px}#gameBrand{font-size:17px}#eventLine{font-size:10px}#weatherHUD{right:10px;top:10px;font-size:10px}#raceStats{top:78px;left:10px}#miniMapWrap{left:8px;bottom:8px;width:116px;height:116px}#miniMap{width:116px;height:116px}#speedWrap{right:0;bottom:-8px;width:168px;height:168px}#speedReadout{top:69px}#speedReadout b{font-size:31px}#speedWrap:after{right:12px;bottom:13px;font-size:6px}}
+
+#netBadge{position:absolute;right:18px;top:70px;display:none;padding:5px 9px;border:1px solid #78dfff55;border-radius:16px;background:#071522d9;color:#a9e8ff;font-size:9px;letter-spacing:1px}
+#netBadge.connected{display:block;border-color:#83e0b077;color:#a5f3c6}
+.online-panel,.admin-panel{box-sizing:border-box;width:min(600px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto;margin:24px 0 58px clamp(16px,5vw,72px);padding:24px;border:1px solid #83c6dc40;border-radius:14px;background:rgba(5,12,24,.96);box-shadow:0 20px 65px #000b;backdrop-filter:blur(18px)}
+.subpanel-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.subpanel-head small{font-size:9px;letter-spacing:2px;color:#81b9d1}
+.subpanel-head h2{margin:5px 0 0;font-size:27px}
+.subpanel-head button{font-size:12px}
+.online-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.online-actions button{flex:1;min-width:130px}
+.room-code-card{margin:15px 0;padding:18px;border:1px solid #78dfff55;border-radius:10px;background:#0a1d2dcc;text-align:center}
+.room-code-card small{color:#8faac4;font-size:9px;letter-spacing:2px}
+#roomCodeView{display:block;margin:7px 0;font:900 36px ui-monospace,monospace;letter-spacing:7px;color:#ffe19a}
+#netStatus{min-height:24px;color:#9fd5e6;font-size:12px;line-height:1.6}
+.online-panel input,.admin-panel input{box-sizing:border-box;width:100%;height:44px;margin-top:8px;padding:0 12px;border:1px solid #7cb8d455;border-radius:8px;background:#050d1b;color:#eef7ff;font:700 16px ui-monospace,monospace}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.admin-control{padding:12px;border:1px solid #83c6dc2e;border-radius:9px;background:#0a1728}
+.admin-control label{display:block;color:#b8cce0;font-size:11px}
+.admin-control input[type=range]{width:100%;accent-color:#62cce9}
+.admin-note{color:#859db8;font-size:10px;line-height:1.65}
+.secondary-actions{display:flex;gap:8px;margin-top:10px}
+.secondary-actions button{flex:1;height:42px;background:#09182dbb;border-color:#78dfff55;color:#cfefff;font-size:12px}
+#qualityTag{opacity:.58}
+@media(max-width:700px){.online-panel,.admin-panel{width:calc(100vw - 24px);margin:8vh 12px 64px;padding:18px}.admin-grid{grid-template-columns:1fr}.secondary-actions{gap:6px}.secondary-actions button{font-size:11px}}
 </style></head><body>
 <div id="bootScreen"><div class="boot-logo">SD<span>·</span></div><div class="boot-title">SEOUL NIGHT DRIVE</div><div class="boot-copy">도심 레이싱 환경을 준비하고 있습니다</div><div class="boot-track"><i></i></div></div>
 <script>
@@ -103,7 +127,7 @@ window.addEventListener('error',function(e){const b=document.getElementById('boo
 window.addEventListener('unhandledrejection',function(e){const b=document.getElementById('bootScreen');if(b&&!window.__firstFrameRendered){b.classList.add('boot-error');b.innerHTML='<div class="boot-logo">SD<span>·</span></div><strong>화면 초기화 중 문제가 발생했어요</strong><p>페이지를 새로고침해 주세요.</p>'}});
 setTimeout(function(){const b=document.getElementById('bootScreen');if(b&&!window.__firstFrameRendered&&!b.classList.contains('boot-error')){b.classList.add('boot-error');b.innerHTML='<div class="boot-logo">SD<span>·</span></div><strong>3D 로딩이 지연되고 있어요</strong><p>브라우저 하드웨어 가속(WebGL)을 켜고 페이지를 새로고침해 주세요.</p>'}},16000);
 </script>
-<div id="qualityTag">WET ASPHALT · NEON CITY · NIGHT SPRINT</div><div id="hud"><div id="routeHeader"><div id="gameBrand">/// SHUTO <span>EDENFALL</span></div><div id="eventLine">🏁 NEON SPRINT <small>1.09 KM　 ▣ RACE　 ▢ NEXT</small></div></div><div id="weatherHUD">☁ FREE DRIVE <small>HEAVY RAIN · NIGHT</small><small id="lap">RACE POSITION 01 / 07</small><b id="won" hidden></b></div><div id="wideCue">WIDE</div></div>
+<div id="qualityTag">WET ASPHALT · NEON CITY · NIGHT SPRINT</div><div id="netBadge">1 VS 1 CONNECTING</div><div id="hud"><div id="routeHeader"><div id="gameBrand">/// SHUTO <span>EDENFALL</span></div><div id="eventLine">🏁 NEON SPRINT <small>1.09 KM　 ▣ RACE　 ▢ NEXT</small></div></div><div id="weatherHUD">☁ FREE DRIVE <small>HEAVY RAIN · NIGHT</small><small id="lap">RACE POSITION 01 / 07</small><b id="won" hidden></b></div><div id="wideCue">WIDE</div></div>
 <div id="miniMapWrap"><canvas id="miniMap" width="296" height="296"></canvas></div><div id="speedWrap"><canvas id="speedCanvas" width="408" height="408"></canvas><div id="speedReadout"><b id="spd">0</b><small>KM/H</small><i id="gear">3</i></div></div>
 <div id="raceStats"><div class="stat">드리프트 보너스 <b id="banked">0원</b></div><div class="stat">연속 콤보 <b id="combo">x1</b></div><div class="stat">주행 시간 <b id="timer">00:00</b></div><div class="stat">최고 기록 <b id="best">--:--</b></div></div><div id="toast"></div><div id="drift"></div><div id="boostUI">NITRO <span id="boostPct">100%</span><div id="boostTrack"><div id="boostFill"></div></div></div><button id="boostBtn">N₂O 부스트</button><button id="open">차고</button>
 <div id="pad"><span><button data-k="ArrowLeft">◀</button> <button data-k="ArrowRight">▶</button></span><span><button data-k="Space">드리프트</button> <button data-k="ArrowDown">후진</button> <button data-k="ArrowUp">가속</button></span></div>
@@ -114,6 +138,7 @@ setTimeout(function(){const b=document.getElementById('bootScreen');if(b&&!windo
     <h1>서울의 밤을<br><em>가로지르다.</em></h1>
     <p class="hero-copy">비에 젖은 도로, 네온이 번지는 거리.<br>강남의 밤을 달리고, 드리프트로 나만의 차를 완성하세요.</p>
     <div class="menu-actions"><button id="go"><span>시동 걸기</span><b>↗</b></button><button id="garageOpen">차량 · 튜닝</button></div>
+    <div class="secondary-actions"><button id="onlineOpen">1대1 온라인 대전</button><button id="adminOpen">관리자</button></div>
     <div class="control-row"><span><kbd>W A S D</kbd> 운전</span><span><kbd>SPACE</kbd> 드리프트</span><span><kbd>SHIFT</kbd> 니트로</span></div>
     <div class="menu-feature-row"><div><b>01</b><small>SEOUL NIGHT LOOP</small></div><div><b>PBR</b><small>WET ROAD LIGHTING</small></div><div><b>FREE</b><small>OPEN CITY DRIVE</small></div></div>
   </section>
@@ -121,9 +146,33 @@ setTimeout(function(){const b=document.getElementById('bootScreen');if(b&&!windo
     <div class="garage-heading"><div><small>WORKSHOP / CUSTOMIZE</small><h2>차고 & 튜닝</h2></div><button id="garageBack">← 돌아가기</button></div>
     <p class="garage-wallet">보유 크레딧 <b id="wallet">0원</b></p><div id="list"></div>
   </section>
+  <section id="onlinePanel" class="online-panel" hidden>
+    <div class="subpanel-head"><div><small>ONLINE / 1 VS 1</small><h2>친구와 같이 달리기</h2></div><button id="onlineBack">← 돌아가기</button></div>
+    <p class="admin-note">한 명은 방을 만들고, 다른 사람은 같은 6자리 번호를 입력하세요. 두 브라우저 모두 인터넷 연결이 필요합니다.</p>
+    <div class="online-actions"><button id="createRoom">방 만들기</button></div>
+    <div class="room-code-card" id="roomCodeCard" hidden><small>YOUR ROOM NUMBER</small><b id="roomCodeView">------</b><button id="copyRoom">번호 복사</button></div>
+    <label for="roomInput">친구의 방 번호 입력</label><input id="roomInput" inputmode="numeric" maxlength="6" placeholder="6자리 방 번호">
+    <div class="online-actions"><button id="joinRoom">방 참가하기</button><button id="leaveRoom">연결 종료</button></div>
+    <p id="netStatus">아직 온라인 방에 연결되지 않았습니다.</p>
+  </section>
+  <section id="adminPanel" class="admin-panel" hidden>
+    <div class="subpanel-head"><div><small>LOCAL CONTROL / ADMIN</small><h2>관리자 패널</h2></div><button id="adminBack">← 돌아가기</button></div>
+    <div id="adminGate"><p class="admin-note">관리자 코드를 입력하세요.</p><input id="adminPin" type="password" inputmode="numeric" maxlength="12" placeholder="관리자 코드"><div class="online-actions"><button id="adminLogin">로그인</button></div><p id="adminStatus" class="admin-note"></p></div>
+    <div id="adminTools" hidden>
+      <div class="admin-grid">
+        <div class="admin-control"><label for="grantAmount">크레딧 지급량</label><input id="grantAmount" type="number" min="0" max="1000000" value="50000"></div>
+        <div class="admin-control"><label>차량 관리</label><button id="unlockAll" style="width:100%;margin-top:9px">전체 차량 잠금 해제</button></div>
+        <div class="admin-control"><label for="exposureControl">야간 밝기</label><input id="exposureControl" type="range" min="0.45" max="1.05" step="0.05" value="0.72"><small id="exposureValue">0.72</small></div>
+        <div class="admin-control"><label for="bloomControl">네온 번짐</label><input id="bloomControl" type="range" min="0" max="0.65" step="0.05" value="0.28"><small id="bloomValue">0.28</small></div>
+      </div>
+      <div class="online-actions"><button id="grantCredits">크레딧 지급</button><button id="adminLogout">로그아웃</button></div>
+      <p class="admin-note">이 관리자 메뉴는 브라우저 안에서만 동작하는 로컬 관리 기능입니다. 코드가 페이지 소스에 포함되므로 서버 보안용 인증은 아닙니다.</p>
+    </div>
+  </section>
   <div class="menu-footer"><span>SEOUL NIGHT RUN</span><span>RAIN · REFLECTION · NEON</span><span>DRIVE YOUR OWN LINE</span></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
@@ -146,11 +195,11 @@ const ren=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'
 ren.setPixelRatio(Math.min(devicePixelRatio,1.5));ren.setSize(innerWidth,innerHeight);
 ren.outputEncoding=T.sRGBEncoding;ren.physicallyCorrectLights=true;
 ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
-ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.08;document.body.prepend(ren.domElement);
-const S=new T.Scene();S.background=new T.Color(0x0a1230);S.fog=new T.FogExp2(0x17204a,.0036);
+ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=.72;document.body.prepend(ren.domElement);
+const S=new T.Scene();S.background=new T.Color(0x070d19);S.fog=new T.FogExp2(0x121b27,.0025);
 const cam=new T.PerspectiveCamera(68,innerWidth/innerHeight,.5,1500);
-S.add(new T.HemisphereLight(0x6d86d8,0x2a1830,.65));
-const moon=new T.DirectionalLight(0xbcd0ff,1.05);moon.castShadow=true;moon.shadow.mapSize.set(2048,2048);moon.shadow.radius=5;
+S.add(new T.HemisphereLight(0x65758c,0x171b22,.38));
+const moon=new T.DirectionalLight(0xaebbcf,.58);moon.castShadow=true;moon.shadow.mapSize.set(2048,2048);moon.shadow.radius=5;
 moon.shadow.bias=-.00018;moon.shadow.normalBias=.035;
 Object.assign(moon.shadow.camera,{left:-66,right:66,top:66,bottom:-66,near:1,far:260});moon.shadow.camera.updateProjectionMatrix();
 S.add(moon,moon.target);
@@ -206,7 +255,7 @@ const dash=new T.PlaneGeometry(.35,6).rotateX(-Math.PI/2),white=flat(0xe8ecff);
 for(let i=0;i<500;i++){const a=i/500*TAU,t=path.getTangentAt(at(a));for(const o of[-9,-4.6,4.6,9]){const m=new T.Mesh(dash,white);m.position.copy(P(a,o,.04));m.rotation.y=Math.atan2(t.x,t.z);S.add(m)}}
 // 건물, 창문
 const win=tex((u,v)=>{const x=u*8|0,y=v*16|0,on=(u*8%1>.25)&&(v*16%1>.35)&&noise(x+.0,y+.0,97)>.5;return on?(x%3?[255,205,130]:[150,210,255]):[12,16,34]});
-const bm=new T.MeshStandardMaterial({color:0x1b2242,emissive:0xffffff,emissiveMap:win,emissiveIntensity:.75,roughness:.35,metalness:.5});
+const bm=new T.MeshStandardMaterial({color:0x1b2242,emissive:0xffffff,emissiveMap:win,emissiveIntensity:.42,roughness:.42,metalness:.5});
 const box=new T.BoxGeometry(1,1,1);
 const stone=new T.MeshStandardMaterial({color:0x8891b8,roughness:.5}),glow=c=>new T.MeshBasicMaterial({color:c});
 const trade=add(box,bm,G[3].clone().add(V(75,95,45)));trade.scale.set(34,190,26);
@@ -256,7 +305,7 @@ moonGlow.scale.set(100,100,1);
 const starPos=[];for(let i=0;i<900;i++){const a=rnd()*TAU,y=rnd()*520+90,r=850+rnd()*180;starPos.push(Math.cos(a)*r,y,Math.sin(a)*r)}
 const starGeo=new T.BufferGeometry();starGeo.setAttribute('position',new T.Float32BufferAttribute(starPos,3));
 S.add(new T.Points(starGeo,new T.PointsMaterial({color:0xb9d7ff,size:1.5,transparent:true,opacity:.75})));
-const skylineMat=new T.MeshStandardMaterial({color:0x111a38,emissive:0x17264b,emissiveIntensity:.45,roughness:.65,metalness:.25});
+const skylineMat=new T.MeshStandardMaterial({color:0x111a38,emissive:0x17264b,emissiveIntensity:.24,roughness:.72,metalness:.18});
 const skylineWin=new T.MeshStandardMaterial({color:0x24304d,emissive:0xffc66e,emissiveIntensity:.9});
 for(let i=0;i<260;i++){const a=rnd()*TAU,off=(rnd()>.5?1:-1)*(260+rnd()*420),h=18+rnd()*125,w=8+rnd()*24,d=8+rnd()*22;
  const b=add(box,skylineMat,P(a,off,h/2));b.scale.set(w,h,d);b.rotation.y=-a;
@@ -304,7 +353,7 @@ save.upgrades=Object.assign({engine:0,handling:0,nitro:0},save.upgrades||{});sav
 const store=()=>{try{localStorage.setItem('sd',JSON.stringify(save))}catch(e){}};
 const car=new T.Group(),body=new T.Group();car.add(body);const me=body;S.add(car);
 function build(body=me,n=save.cur){body.clear();const wheelGroups=[];body.userData.wheelGroups=wheelGroups;const [,,,,col,h,c]=CARS[n];
-const paint=new T.MeshPhysicalMaterial({color:col,metalness:.7,roughness:.25,clearcoat:1});
+const paint=new T.MeshPhysicalMaterial({color:col,metalness:.56,roughness:.34,clearcoat:.88,clearcoatRoughness:.24,normalMap:normal(2.2),normalScale:new T.Vector2(.12,.12)});
 const sc=document.createElement('canvas');sc.width=sc.height=256;const sx=sc.getContext('2d');sx.fillStyle='#aaa';sx.fillRect(0,0,256,256);for(let i=0;i<220;i++){const x=rnd()*256,y=rnd()*256;sx.strokeStyle=rnd()>.5?'#fff':'#666';sx.lineWidth=.6;sx.beginPath();sx.moveTo(x,y);sx.lineTo(x+rnd()*30,y+rnd()*5);sx.stroke()}
 const st=new T.CanvasTexture(sc);st.wrapS=st.wrapT=T.RepeatWrapping;paint.roughness=.38;paint.roughnessMap=paint.clearcoatRoughnessMap=st;
 paint.onBeforeCompile=shader=>{
@@ -351,6 +400,8 @@ const under=new T.Mesh(new T.PlaneGeometry(2.2,4.1),new T.MeshBasicMaterial({col
 
 if(n>1)part(new T.BoxGeometry(2,.08,.45),paint,0,h*.78+.3,-2.1);}
 build();
+const remoteCar=new T.Group(),remoteBody=new T.Group();remoteCar.add(remoteBody);S.add(remoteCar);build(remoteBody,0);remoteCar.visible=false;
+const remoteTarget=V(0,0,0);let remoteYaw=0,remoteModel=0,remoteReady=false;
 const AI=[1,2,3,4,5,6].map((n,i)=>{const g=new T.Group();build(g,n);S.add(g);return{g,i,lane:i%2?7:-7,s:.09+i*.045,v:0}});
 const hb=new T.ConeGeometry(2.2,14,20,1,true).rotateX(-Math.PI/2).translate(0,0,7);
 for(const x of[-.65,.65]){const m=new T.Mesh(hb,new T.MeshBasicMaterial({color:0xbfdcff,transparent:true,opacity:.045,depthWrite:false,blending:T.AdditiveBlending}));m.position.set(x,.75,2.5);car.add(m)}
@@ -367,9 +418,35 @@ const smoke=[],sg=new T.SphereGeometry(.5,8,6);let mi=0,si=0;
 for(let i=0;i<500;i++){const m=add(mg,mm);m.visible=false;marks.push(m)}
 for(let i=0;i<60;i++){const m=new T.Mesh(sg,new T.MeshBasicMaterial({color:0xaab4d8,transparent:true,opacity:0,depthWrite:false}));S.add(m);smoke.push(m)}
 
-const comp=new T.EffectComposer(ren);comp.addPass(new T.RenderPass(S,cam));const bloom=new T.UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),.9,.62,.72);comp.addPass(bloom);
-comp.addPass(new T.ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D tDiffuse;varying vec2 u;void main(){vec3 c=texture2D(tDiffuse,u).rgb;float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.14);c*=mix(vec3(.88,1.02,1.14),vec3(1.12,1.,.9),smoothstep(.1,.75,l));c=(c-.5)*1.07+.5;c*=1.-.55*pow(length(u-.5),2.2);gl_FragColor=vec4(c,1.);}'}));
+const comp=new T.EffectComposer(ren);comp.addPass(new T.RenderPass(S,cam));const bloom=new T.UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),.28,.34,.88);comp.addPass(bloom);
+comp.addPass(new T.ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D tDiffuse;varying vec2 u;void main(){vec3 c=texture2D(tDiffuse,u).rgb;float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,1.04);c*=mix(vec3(.95,1.01,1.04),vec3(1.04,1.,.96),smoothstep(.1,.75,l));c=(c-.5)*1.025+.5;c*=1.-.22*pow(length(u-.5),2.2);gl_FragColor=vec4(c,1.);}'}));
 const pos=P(0,-7),vel=V(0,0,0);const t0=path.getTangentAt(0);let head=Math.atan2(t0.x,t0.z),run=false,pts=0,lap=1,prog=0,last=0,msg='',mt=0;
+let peerClient=null,roomConnection=null,networkRole='offline',networkCode='',networkSendClock=0,networkReady=false;
+const PEER_OPTIONS={host:'0.peerjs.com',port:443,path:'/',secure:true,debug:1};
+function netStatus(message){const el=$('netStatus');if(el)el.textContent=message;const badge=$('netBadge');if(badge){badge.textContent=networkReady?'1 VS 1 CONNECTED':networkRole==='offline'?'OFFLINE':'1 VS 1 CONNECTING';badge.classList.toggle('connected',networkReady);}}
+function resetRemote(){remoteReady=false;remoteCar.visible=false;remoteTarget.set(0,0,0);}
+function leaveNetwork(){try{if(roomConnection)roomConnection.close()}catch(e){}try{if(peerClient&&!peerClient.destroyed)peerClient.destroy()}catch(e){}roomConnection=null;peerClient=null;networkReady=false;networkRole='offline';networkCode='';resetRemote();netStatus('온라인 연결을 종료했습니다.');$('roomCodeCard').hidden=true;}
+function handleRoomConnection(conn){
+ if(roomConnection&&roomConnection!==conn){conn.close();return;}
+ roomConnection=conn;
+ conn.on('open',()=>{networkReady=true;netStatus('연결 완료! 두 플레이어 모두 출발 버튼을 누르면 함께 달릴 수 있습니다.');if(networkCode){$('roomCodeCard').hidden=false;$('roomCodeView').textContent=networkCode;}const lane=networkRole==='host'?-7.2:7.2;pos.copy(P(0,lane));vel.set(0,0,0);});
+ conn.on('data',data=>{if(!data||data.kind!=='car')return;if(!Number.isFinite(data.x)||!Number.isFinite(data.z)||!Number.isFinite(data.yaw))return;remoteTarget.set(Math.max(-1500,Math.min(1500,data.x)),0,Math.max(-1500,Math.min(1500,data.z)));remoteYaw=data.yaw;if(Number.isInteger(data.model)&&data.model>=0&&data.model<CARS.length&&data.model!==remoteModel){remoteModel=data.model;build(remoteBody,remoteModel);}remoteReady=true;remoteCar.visible=true;});
+ conn.on('close',()=>{networkReady=false;resetRemote();netStatus('상대 플레이어와 연결이 끊어졌습니다.');});
+ conn.on('error',err=>netStatus('게임 연결 오류: '+String(err&&err.type||'unknown')));
+}
+function createOnlineRoom(){
+ if(typeof Peer==='undefined'){netStatus('온라인 연결 모듈을 불러오지 못했습니다. 페이지를 새로고침해 주세요.');return;}
+ leaveNetwork();networkRole='host';networkCode=String(100000+Math.floor(Math.random()*900000));$('roomCodeView').textContent=networkCode;$('roomCodeCard').hidden=false;netStatus('방 번호를 만들고 있습니다...');
+ try{peerClient=new Peer('sd07-'+networkCode,PEER_OPTIONS);peerClient.on('open',()=>netStatus('방 생성 완료! 친구에게 '+networkCode+' 번호를 알려주세요.'));peerClient.on('connection',conn=>handleRoomConnection(conn));peerClient.on('error',err=>{const type=String(err&&err.type||'');netStatus(type==='unavailable-id'?'방 번호가 겹쳤습니다. 방 만들기를 다시 눌러주세요.':'연결 서비스 오류: '+type);});}
+ catch(err){netStatus('방을 만들 수 없습니다: '+String(err.message||err));}
+}
+function joinOnlineRoom(){
+ if(typeof Peer==='undefined'){netStatus('온라인 연결 모듈을 불러오지 못했습니다. 페이지를 새로고침해 주세요.');return;}
+ const code=$('roomInput').value.trim();if(!/^\d{6}$/.test(code)){netStatus('6자리 숫자 방 번호를 입력해주세요.');return;}
+ leaveNetwork();networkRole='guest';networkCode=code;netStatus('방 '+code+' 에 연결하고 있습니다...');
+ try{peerClient=new Peer(PEER_OPTIONS);peerClient.on('open',()=>{roomConnection=peerClient.connect('sd07-'+code,{serialization:'json',reliable:false});handleRoomConnection(roomConnection);});peerClient.on('error',err=>netStatus('방 연결 오류: '+String(err&&err.type||'방을 찾을 수 없음')));}
+ catch(err){netStatus('방에 참가할 수 없습니다: '+String(err.message||err));}
+}
 const K={},map={KeyW:'ArrowUp',KeyS:'ArrowDown',KeyA:'ArrowLeft',KeyD:'ArrowRight',ShiftLeft:'Shift',ShiftRight:'Shift'};let nitro=100,boosting=false,combo=0,comboTimer=0,banked=0,raceTime=0,toastTimer=0;
 const key=(e,v)=>{K[map[e.code]||e.code]=v;if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault()};
 onkeydown=e=>run&&key(e,1);onkeyup=e=>key(e,0);onblur=()=>{for(const k in K)K[k]=0};
@@ -387,6 +464,21 @@ let garageReturnToRace=false;
 function openGarage(fromRace){garageReturnToRace=!!fromRace;run=false;onblur();shop();$('startPanel').hidden=true;$('garagePanel').hidden=false;$('shop').hidden=false;document.body.classList.add('menu')}
 $('open').onclick=()=>{openGarage(true);$('open').blur()};
 $('garageOpen').onclick=()=>openGarage(false);
+$('onlineOpen').onclick=()=>{$('startPanel').hidden=true;$('garagePanel').hidden=true;$('adminPanel').hidden=true;$('onlinePanel').hidden=false;$('shop').hidden=false;document.body.classList.add('menu');netStatus(networkReady?'1대1 연결 완료':networkRole==='host'?'친구가 방에 들어오기를 기다리는 중입니다.':'아직 온라인 방에 연결되지 않았습니다.')};
+$('onlineBack').onclick=()=>{$('onlinePanel').hidden=true;$('startPanel').hidden=false;document.body.classList.add('menu')};
+$('createRoom').onclick=createOnlineRoom;$('joinRoom').onclick=joinOnlineRoom;$('leaveRoom').onclick=leaveNetwork;
+$('copyRoom').onclick=()=>{if(!networkCode)return;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(networkCode).then(()=>netStatus('방 번호를 복사했습니다.')).catch(()=>netStatus('번호 복사 실패: 화면의 번호를 직접 적어주세요.'));else netStatus('번호 복사가 지원되지 않습니다. 화면의 번호를 직접 적어주세요.')};
+$('roomInput').addEventListener('input',()=>{$('roomInput').value=$('roomInput').value.replace(/\D/g,'').slice(0,6)});
+$('adminOpen').onclick=()=>{$('startPanel').hidden=true;$('garagePanel').hidden=true;$('onlinePanel').hidden=true;$('adminPanel').hidden=false;$('shop').hidden=false;document.body.classList.add('menu')};
+$('adminBack').onclick=()=>{$('adminPanel').hidden=true;$('startPanel').hidden=false;document.body.classList.add('menu')};
+const ADMIN_PIN='50211';
+$('adminLogin').onclick=()=>{if($('adminPin').value===ADMIN_PIN){$('adminGate').hidden=true;$('adminTools').hidden=false;$('adminStatus').textContent='관리자 모드가 활성화되었습니다.'}else{$('adminStatus').textContent='관리자 코드가 올바르지 않습니다.'}};
+$('adminPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('adminLogin').click()});
+$('grantCredits').onclick=()=>{const amount=Math.max(0,Math.min(1000000,Math.floor(Number($('grantAmount').value)||0)));save.won+=amount;store();shop();$('adminStatus').textContent=amount.toLocaleString()+' 크레딧을 지급했습니다.'};
+$('unlockAll').onclick=()=>{save.own=CARS.map((_,i)=>i);store();shop();$('adminStatus').textContent='전체 차량 잠금이 해제되었습니다.'};
+$('adminLogout').onclick=()=>{$('adminTools').hidden=true;$('adminGate').hidden=false;$('adminPin').value='';$('adminStatus').textContent='로그아웃했습니다.'};
+$('exposureControl').oninput=()=>{ren.toneMappingExposure=Number($('exposureControl').value);$('exposureValue').textContent=ren.toneMappingExposure.toFixed(2)};
+$('bloomControl').oninput=()=>{bloom.strength=Number($('bloomControl').value);$('bloomValue').textContent=bloom.strength.toFixed(2)};
 $('garageBack').onclick=()=>{if(garageReturnToRace){$('shop').hidden=true;document.body.classList.remove('menu');run=true}else{$('garagePanel').hidden=true;$('startPanel').hidden=false;document.body.classList.add('menu')}};
 $('boostBtn').onpointerdown=()=>K.Shift=1;$('boostBtn').onpointerup=$('boostBtn').onpointercancel=$('boostBtn').onpointerleave=()=>K.Shift=0;
 $('go').onclick=()=>{document.body.classList.remove('menu');run=true;$('shop').hidden=true;$('go').blur()};
@@ -414,7 +506,7 @@ else if(pts>20){const raw=Math.round(pts);combo=comboTimer>0?Math.min(5,combo+1)
 body.rotation.z+=(vr*.006-body.rotation.z)*Math.min(1,dt*8)}
 const fmtTime=t=>{const m=Math.floor(t/60),sec=Math.floor(t%60),cs=Math.floor((t%1)*100);return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0')+'.'+String(cs).padStart(2,'0')};
 const mapCtx=$('miniMap').getContext('2d'),dialCtx=$('speedCanvas').getContext('2d');
-function drawMap(){const c=mapCtx,w=296,h=296,cx=w/2,cy=h/2;c.clearRect(0,0,w,h);c.save();c.beginPath();c.arc(cx,cy,144,0,TAU);c.clip();c.fillStyle='rgba(5,13,25,.82)';c.fillRect(0,0,w,h);c.strokeStyle='rgba(150,190,220,.12)';c.lineWidth=1;for(let r=35;r<145;r+=35){c.beginPath();c.arc(cx,cy,r,0,TAU);c.stroke()}c.strokeStyle='rgba(195,216,232,.16)';c.beginPath();c.moveTo(cx,0);c.lineTo(cx,h);c.moveTo(0,cy);c.lineTo(w,cy);c.stroke();const rx=Math.cos(head),rz=-Math.sin(head),fx=Math.sin(head),fz=Math.cos(head),scale=.78;const mapPos=q=>[cx+((q.x-pos.x)*rx+(q.z-pos.z)*rz)*scale,cy-((q.x-pos.x)*fx+(q.z-pos.z)*fz)*scale];c.beginPath();for(let i=0;i<=SM.length;i+=3){const p=mapPos(SM[i%SM.length]);if(i===0)c.moveTo(p[0],p[1]);else c.lineTo(p[0],p[1])}c.strokeStyle='#718da0';c.lineWidth=8;c.lineJoin='round';c.stroke();c.strokeStyle='#e3d6a1';c.lineWidth=1.5;c.stroke();for(const rival of AI){const p=mapPos(P(rival.s,rival.lane));c.fillStyle='#ff6b7d';c.beginPath();c.arc(p[0],p[1],4,0,TAU);c.fill()}c.translate(cx,cy);c.rotate(-Math.PI/2);c.beginPath();c.moveTo(0,-12);c.lineTo(8,9);c.lineTo(0,5);c.lineTo(-8,9);c.closePath();c.fillStyle='#ffe28a';c.shadowColor='#fff0a0';c.shadowBlur=12;c.fill();c.restore();c.fillStyle='#9fb9ce';c.font='bold 12px sans-serif';c.fillText('N',cx-4,22)}
+function drawMap(){const c=mapCtx,w=296,h=296,cx=w/2,cy=h/2;c.clearRect(0,0,w,h);c.save();c.beginPath();c.arc(cx,cy,144,0,TAU);c.clip();c.fillStyle='rgba(5,13,25,.82)';c.fillRect(0,0,w,h);c.strokeStyle='rgba(150,190,220,.12)';c.lineWidth=1;for(let r=35;r<145;r+=35){c.beginPath();c.arc(cx,cy,r,0,TAU);c.stroke()}c.strokeStyle='rgba(195,216,232,.16)';c.beginPath();c.moveTo(cx,0);c.lineTo(cx,h);c.moveTo(0,cy);c.lineTo(w,cy);c.stroke();const rx=Math.cos(head),rz=-Math.sin(head),fx=Math.sin(head),fz=Math.cos(head),scale=.78;const mapPos=q=>[cx+((q.x-pos.x)*rx+(q.z-pos.z)*rz)*scale,cy-((q.x-pos.x)*fx+(q.z-pos.z)*fz)*scale];c.beginPath();for(let i=0;i<=SM.length;i+=3){const p=mapPos(SM[i%SM.length]);if(i===0)c.moveTo(p[0],p[1]);else c.lineTo(p[0],p[1])}c.strokeStyle='#718da0';c.lineWidth=8;c.lineJoin='round';c.stroke();c.strokeStyle='#e3d6a1';c.lineWidth=1.5;c.stroke();for(const rival of AI){const p=mapPos(P(rival.s,rival.lane));c.fillStyle='#ff6b7d';c.beginPath();c.arc(p[0],p[1],4,0,TAU);c.fill()}if(remoteReady){const p=mapPos(remoteCar.position);c.fillStyle='#63e6ff';c.shadowColor='#63e6ff';c.shadowBlur=14;c.beginPath();c.arc(p[0],p[1],6,0,TAU);c.fill();c.shadowBlur=0}c.translate(cx,cy);c.rotate(-Math.PI/2);c.beginPath();c.moveTo(0,-12);c.lineTo(8,9);c.lineTo(0,5);c.lineTo(-8,9);c.closePath();c.fillStyle='#ffe28a';c.shadowColor='#fff0a0';c.shadowBlur=12;c.fill();c.restore();c.fillStyle='#9fb9ce';c.font='bold 12px sans-serif';c.fillText('N',cx-4,22)}
 function drawDial(speed){const c=dialCtx,cx=204,cy=210,r=174;c.clearRect(0,0,408,408);const start=140*Math.PI/180,end=400*Math.PI/180,sweep=end-start;c.lineCap='round';c.beginPath();c.arc(cx,cy,r,start,end);c.strokeStyle='rgba(210,226,240,.2)';c.lineWidth=9;c.stroke();c.beginPath();c.arc(cx,cy,r,start,start+Math.min(1,speed/280)*sweep);c.strokeStyle=speed>190?'#ffb74e':'#e8b64e';c.lineWidth=9;c.shadowColor='#ffc55b';c.shadowBlur=13;c.stroke();c.shadowBlur=0;for(let v=0;v<=280;v+=10){const a=start+(v/280)*sweep,major=v%40===0,inner=r-(major?20:10);c.beginPath();c.moveTo(cx+Math.cos(a)*inner,cy+Math.sin(a)*inner);c.lineTo(cx+Math.cos(a)*(r-2),cy+Math.sin(a)*(r-2));c.strokeStyle=major?'#f4e8cf':'rgba(230,240,250,.55)';c.lineWidth=major?3:1.5;c.stroke();if(major){c.fillStyle='#c8d5df';c.font='bold 13px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(String(v),cx+Math.cos(a)*(r-39),cy+Math.sin(a)*(r-39))}}const needle=start+Math.min(1,speed/280)*sweep;c.beginPath();c.moveTo(cx-Math.cos(needle)*17,cy-Math.sin(needle)*17);c.lineTo(cx+Math.cos(needle)*(r-36),cy+Math.sin(needle)*(r-36));c.strokeStyle='#fff0d0';c.lineWidth=3;c.shadowColor='#ffcc77';c.shadowBlur=10;c.stroke();c.shadowBlur=0;c.beginPath();c.arc(cx,cy,9,0,TAU);c.fillStyle='#f1c15b';c.fill()}
 let sprayClock=0,sprayIndex=0;const sprayCanvas=document.createElement('canvas');sprayCanvas.width=sprayCanvas.height=64;const spctx=sprayCanvas.getContext('2d'),sprayGrad=spctx.createRadialGradient(32,32,1,32,32,31);sprayGrad.addColorStop(0,'rgba(220,245,255,.7)');sprayGrad.addColorStop(.35,'rgba(138,200,226,.24)');sprayGrad.addColorStop(1,'rgba(120,170,210,0)');spctx.fillStyle=sprayGrad;spctx.fillRect(0,0,64,64);const sprayTexture=new T.CanvasTexture(sprayCanvas),sprays=Array.from({length:90},()=>{const sp=new T.Sprite(new T.SpriteMaterial({map:sprayTexture,color:0xc8e9f8,transparent:true,opacity:0,depthWrite:false}));sp.scale.set(.55,.55,1);S.add(sp);return{sp,life:0,velocity:V(0,0,0)}});
 const clock=new T.Clock(),look=V(0,0,0);
@@ -423,6 +515,8 @@ causticMat.uniforms.uTime.value=clock.elapsedTime;
 for(const f of mistSprites){f.phase+=dt*f.speed;f.sp.position.y=.48+Math.sin(f.phase)*.18;f.sp.material.opacity=.16+.06*Math.sin(f.phase*.7);}
 for(const o of AI){o.g.position.copy(P(o.s,o.lane));const t=path.getTangentAt(at(o.s));o.g.rotation.y=Math.atan2(t.x,t.z)}
 car.position.copy(pos);car.rotation.y=head;
+if(networkReady&&roomConnection&&roomConnection.open){networkSendClock+=dt;if(networkSendClock>=.05){networkSendClock=0;try{roomConnection.send({kind:'car',x:pos.x,z:pos.z,yaw:head,model:save.cur,speed:vel.length()})}catch(e){netStatus('네트워크 전송이 중단되었습니다.')}}}
+if(remoteReady){remoteCar.position.lerp(remoteTarget,1-Math.exp(-13*dt));let da=remoteYaw-remoteCar.rotation.y;while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;remoteCar.rotation.y+=da*(1-Math.exp(-12*dt));}
 const spin=sp*dt/.48;for(const w of body.userData.wheelGroups||[])w.rotation.x-=spin;for(const rival of AI)for(const w of rival.g.userData.wheelGroups||[])w.rotation.x-=Math.max(0,rival.v)*dt/.48;
 for(const s of smoke){s.material.opacity*=Math.exp(-2.5*dt);s.scale.addScalar(3*dt);s.position.y+=dt}
 if(run&&sp>7){sprayClock+=dt;if(sprayClock>.055){sprayClock=0;for(const side of[-1,1]){const p=pos.clone().addScaledVector(f,-2.0).addScaledVector(V(Math.cos(head),0,-Math.sin(head)),side*1.02);const q=sprays[sprayIndex++%sprays.length];q.life=.48;q.sp.position.copy(p).setY(.22);q.velocity.copy(vel).multiplyScalar(-.035).add(V((Math.random()-.5)*1.8,1.4+Math.random()*1.7,(Math.random()-.5)*1.8));q.sp.material.opacity=.42;q.sp.scale.setScalar(.3+Math.random()*.4)}}}
